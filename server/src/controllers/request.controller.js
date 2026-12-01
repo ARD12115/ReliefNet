@@ -38,7 +38,7 @@ export const createRequest = catchAsync(async (req, res) => {
   const populatedRequest = await Request.findByPk(request.id, {
       include: [
         { model: Camp, as: 'camp', attributes: ['name', 'latitude', 'longitude'] },
-        { model: User, as: 'requestedBy', attributes: ['name', 'email'] }
+        { model: User, as: 'requester', attributes: ['name', 'email'] }
       ]
     });
 
@@ -88,7 +88,7 @@ export const getRequests = catchAsync(async (req, res) => {
       where,
       include: [
         { model: Camp, as: 'camp', attributes: ['name', 'latitude', 'longitude', 'status'] },
-        { model: User, as: 'requestedBy', attributes: ['name', 'email'] }
+        { model: User, as: 'requester', attributes: ['name', 'email'] }
       ],
       offset: skip,
       limit: parseInt(limit),
@@ -115,7 +115,7 @@ export const getRequest = catchAsync(async (req, res) => {
   const request = await Request.findByPk(req.params.id, {
     include: [
       { model: Camp, as: 'camp', attributes: ['name', 'latitude', 'longitude', 'status', 'contactPerson', 'contactPhone'] },
-      { model: User, as: 'requestedBy', attributes: ['name', 'email', 'phone'] }
+      { model: User, as: 'requester', attributes: ['name', 'email', 'phone'] }
     ]
   });
 
@@ -170,7 +170,7 @@ export const updateRequest = catchAsync(async (req, res) => {
     returning: true,
     include: [
       { model: Camp, as: 'camp', attributes: ['name', 'latitude', 'longitude'] },
-      { model: User, as: 'requestedBy', attributes: ['name', 'email'] }
+      { model: User, as: 'requester', attributes: ['name', 'email'] }
     ]
   });
 
@@ -231,7 +231,7 @@ export const cancelRequest = catchAsync(async (req, res) => {
   const populatedRequest = await Request.findByPk(request.id, {
     include: [
       { model: Camp, as: 'camp', attributes: ['name', 'latitude', 'longitude'] },
-      { model: User, as: 'requestedBy', attributes: ['name', 'email'] }
+      { model: User, as: 'requester', attributes: ['name', 'email'] }
     ]
   });
 
