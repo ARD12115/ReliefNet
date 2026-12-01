@@ -6,6 +6,7 @@ import InventoryItem from '../models/InventoryItem.js';
 import Request from '../models/Request.js';
 import Transfer from '../models/Transfer.js';
 import User from '../models/User.js';
+import { sequelize } from '../config/db.js';
 
 export const getAnalyticsOverview = catchAsync(async (req, res) => {
   const [
@@ -42,16 +43,11 @@ export const getAnalyticsOverview = catchAsync(async (req, res) => {
     Transfer.count({ where: { status: 'delivered' } })
   ]);
 
-  const avgResponseTimeResult = await Request.findAll({
-    attributes: [
-      [Sequelize.fn('AVG', Sequelize.literal('EXTRACT(EPOCH FROM ("updatedAt" - "createdAt"))/3600')), 'avgHours']
-    ],
-    where: {
-      status: { [Op.in]: ['fulfilled', 'matched'] },
-      updatedAt: { [Op.ne]: null }
-    },
-    raw: true
-  });
+  const [avgRows] = await sequelize.query(
+    `SELECT AVG(EXTRACT(EPOCH FROM ("updatedAt" - "createdAt"))/3600) AS avgHours FROM "Transfers" AS "Transfer" WHERE "Transfer"."deletedAt" IS NULL AND "Transfer"."status" = 'fulfilled' AND "Transfer"."updatedAt" IS NOT NULL`,
+    { type: Sequelize.QueryTypes.SELECT, raw: true }
+  );
+  const avgResponseTimeResult = [{ avgHours: avgRows[0]?.avgHours }];
 
   const avgResponseTimeHours = avgResponseTimeResult[0]?.avgHours ? parseFloat(avgResponseTimeResult[0].avgHours).toFixed(1) : 0;
 
@@ -210,7 +206,13 @@ export const getTransferPerformance = catchAsync(async (req, res) => {
       dateFilter = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
   }
 
-  const [byStatus, byPriority, avgDeliveryTime, topRoutes] = await Promise.all([
+  const [avgRows] = await sequelize.query(
+    `SELECT AVG(EXTRACT(EPOCH FROM ("updatedAt" - "createdAt"))/3600) AS avgHours FROM "Transfers" AS "Transfer" WHERE "Transfer"."deletedAt" IS NULL AND "Transfer"."status" = 'delivered' AND "Transfer"."updatedAt" IS NOT NULL AND "Transfer"."createdAt" >= '${dateFilter.toISOString()}'`,
+    { type: Sequelize.QueryTypes.SELECT, raw: true }
+  );
+  const avgDeliveryTime = [{ avgHours: avgRows[0]?.avgHours }];
+
+  const [byStatus, byPriority, topRoutes] = await Promise.all([
     Transfer.findAll({
       attributes: [
         'status',
@@ -227,17 +229,6 @@ export const getTransferPerformance = catchAsync(async (req, res) => {
       ],
       where: { createdAt: { [Op.gte]: dateFilter } },
       group: ['priority'],
-      raw: true
-    }),
-    Transfer.findAll({
-      attributes: [
-        [Sequelize.fn('AVG', Sequelize.literal('EXTRACT(EPOCH FROM ("updatedAt" - "createdAt"))/3600')), 'avgHours']
-      ],
-      where: {
-        status: 'delivered',
-        updatedAt: { [Op.ne]: null },
-        createdAt: { [Op.gte]: dateFilter }
-      },
       raw: true
     }),
     Transfer.findAll({
