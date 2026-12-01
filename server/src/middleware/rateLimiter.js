@@ -31,8 +31,9 @@ const getRedisClient = async () => {
       throw err;
     }
     console.warn('Rate limiter: Redis unavailable, falling back to memory store');
-    try { await redisClient.quit(); } catch {}
+    try { await redisClient.quit().catch(() => {}); } catch {}
     redisClient = null;
+    redisReady = false;
     return null;
   }
   
