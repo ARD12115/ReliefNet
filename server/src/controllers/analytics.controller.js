@@ -207,7 +207,7 @@ export const getTransferPerformance = catchAsync(async (req, res) => {
   }
 
   const [avgRows] = await sequelize.query(
-    `SELECT AVG(EXTRACT(EPOCH FROM (updatedAt - createdAt))/3600) AS avgHours FROM "Transfers" AS "Transfer" WHERE "Transfer"."deletedAt" IS NULL AND "Transfer"."status" = 'delivered' AND "Transfer"."updatedAt" IS NOT NULL AND "Transfer"."createdAt" >= '${dateFilter.toISOString()}'`,
+    `SELECT AVG(EXTRACT(EPOCH FROM (updatedAt - createdAt))/3600) AS avgHours FROM "Transfers" AS "Transfer" WHERE "Transfer".deletedat IS NULL AND "Transfer".status = 'delivered' AND Transfer.updatedat IS NOT NULL AND Transfer.createdat >= '${dateFilter.toISOString()}'`,
     { type: Sequelize.QueryTypes.SELECT, raw: true }
   );
   const avgDeliveryTime = [{ avgHours: avgRows[0]?.avgHours }];

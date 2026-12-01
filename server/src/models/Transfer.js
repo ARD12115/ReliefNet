@@ -99,14 +99,8 @@ const Transfer = sequelize.define('Transfer', {
   },
   paranoid: false,
   timestamps: true,
-  updatedAt: {
-    type: DataTypes.DATE,
-    field: 'updatedat'
-  },
-  createdAt: {
-    type: DataTypes.DATE,
-    field: 'createdat'
-  },
+  updatedAt: 'updatedat',
+  createdAt: 'createdat',
   deletedAt: 'deletedAt',
 });
 
