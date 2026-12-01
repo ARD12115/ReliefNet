@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { query } from 'express-validator';
+import { body, query } from 'express-validator';
 import { 
   getUsers,
   getUser,
@@ -25,21 +25,21 @@ router.get('/users', [
 ], validate, getUsers);
 
 router.post('/users/invite', [
-  query('email').isEmail().normalizeEmail().withMessage('Valid email required'),
-  query('role').isIn(['coordinator', 'dispatcher', 'admin']).withMessage('Invalid role'),
-  query('campId').optional().isUUID().withMessage('Invalid camp ID'),
-  query('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 100 }).withMessage('Name too long'),
-  query('phone').optional().isMobilePhone().withMessage('Invalid phone number'),
+  body('email').isEmail().normalizeEmail().withMessage('Valid email required'),
+  body('role').isIn(['coordinator', 'dispatcher', 'admin']).withMessage('Invalid role'),
+  body('campId').optional().isUUID().withMessage('Invalid camp ID'),
+  body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 100 }).withMessage('Name too long'),
+  body('phone').optional().isMobilePhone().withMessage('Invalid phone number'),
 ], validate, inviteUser);
 
 router.get('/users/:id', validateObjectId(), getUser);
 
 router.patch('/users/:id', validateObjectId(), [
-  query('name').optional().trim().notEmpty().withMessage('Name cannot be empty').isLength({ max: 100 }).withMessage('Name too long'),
-  query('phone').optional().isMobilePhone().withMessage('Invalid phone number'),
-  query('role').optional().isIn(['coordinator', 'dispatcher', 'admin']).withMessage('Invalid role'),
-  query('campId').optional().isUUID().withMessage('Invalid camp ID'),
-  query('isActive').optional().isIn(['true', 'false']),
+  body('name').optional().trim().notEmpty().withMessage('Name cannot be empty').isLength({ max: 100 }).withMessage('Name too long'),
+  body('phone').optional().isMobilePhone().withMessage('Invalid phone number'),
+  body('role').optional().isIn(['coordinator', 'dispatcher', 'admin']).withMessage('Invalid role'),
+  body('campId').optional().isUUID().withMessage('Invalid camp ID'),
+  body('isActive').optional().isIn(['true', 'false']),
 ], validate, updateUser);
 
 router.patch('/users/:id/deactivate', validateObjectId(), deactivateUser);

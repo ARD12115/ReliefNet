@@ -1,8 +1,18 @@
-import request from 'supertest';
-import { createApp } from '../src/app.js';
-import { sequelize } from '../src/config/db.js';
-import { User, Camp, InventoryItem, Request, Transfer } from '../src/models/index.js';
+// Set test environment variables BEFORE importing modules
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/reliefnet_test';
+process.env.REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-key-for-testing-only';
+process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'test-refresh-secret-key-for-testing-only';
+process.env.OSRM_URL = process.env.OSRM_URL || 'http://localhost:5000';
+process.env.REDIS_REQUIRED = 'false';
 
+import request from 'supertest';
+
+// Use dynamic import to ensure env vars are set before module loading
+let createApp;
+let sequelize;
+let User, Camp, InventoryItem, Request, Transfer;
 let app;
 let authToken;
 let campId;
@@ -11,6 +21,14 @@ let requestId;
 let transferId;
 
 beforeAll(async () => {
+  const appModule = await import('../src/app.js');
+  const dbModule = await import('../src/config/db.js');
+  const modelsModule = await import('../src/models/index.js');
+  
+  createApp = appModule.default;
+  sequelize = dbModule.sequelize;
+  ({ User, Camp, InventoryItem, Request, Transfer } = modelsModule);
+  
   app = await createApp();
   await sequelize.authenticate();
   await sequelize.sync({ force: true });

@@ -36,11 +36,11 @@ export const createRequest = catchAsync(async (req, res) => {
   });
 
   const populatedRequest = await Request.findByPk(request.id, {
-    include: [
-      { model: Camp, as: 'camp', attributes: ['name', 'latitude', 'longitude'] },
-      { model: User, as: 'requester', attributes: ['name', 'email'] }
-    ]
-  });
+      include: [
+        { model: Camp, as: 'camp', attributes: ['name', 'latitude', 'longitude'] },
+        { model: User, as: 'requestedBy', attributes: ['name', 'email'] }
+      ]
+    });
 
   const socketService = getSocketService();
   socketService.emitToCamp(campId, 'request:created', populatedRequest);
@@ -85,15 +85,15 @@ export const getRequests = catchAsync(async (req, res) => {
 
   const skip = (page - 1) * limit;
   const requests = await Request.findAll({
-    where,
-    include: [
-      { model: Camp, as: 'camp', attributes: ['name', 'latitude', 'longitude', 'status'] },
-      { model: User, as: 'requester', attributes: ['name', 'email'] }
-    ],
-    offset: skip,
-    limit: parseInt(limit),
-    order: [['urgency', 'DESC'], ['createdAt', 'DESC']]
-  });
+      where,
+      include: [
+        { model: Camp, as: 'camp', attributes: ['name', 'latitude', 'longitude', 'status'] },
+        { model: User, as: 'requestedBy', attributes: ['name', 'email'] }
+      ],
+      offset: skip,
+      limit: parseInt(limit),
+      order: [['urgency', 'DESC'], ['createdAt', 'DESC']]
+    });
 
   const total = await Request.count({ where });
 

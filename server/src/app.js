@@ -43,6 +43,14 @@ const createApp = async () => {
         formAction: ["'self'"]
       }
     },
+    permissionsPolicy: {
+      features: {
+        'run-ad-auction': [],
+        'join-ad-interest-group': [],
+        'private-aggregation': [],
+        'attribution-reporting': [],
+      }
+    },
     hsts: {
       maxAge: 31536000,
       includeSubDomains: true,

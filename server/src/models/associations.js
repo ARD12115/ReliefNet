@@ -3,6 +3,7 @@ import InventoryItem from './InventoryItem.js';
 import Request from './Request.js';
 import Transfer from './Transfer.js';
 import User from './User.js';
+import InventoryHistory from './InventoryHistory.js';
 
 if (!Camp.associations.manager) {
   Camp.belongsTo(User, { foreignKey: 'managedBy', as: 'manager' });
@@ -51,4 +52,13 @@ if (!Camp.associations.transfersFrom) {
 }
 if (!Camp.associations.transfersTo) {
   Camp.hasMany(Transfer, { foreignKey: 'toCampId', as: 'transfersTo' });
+}
+if (!InventoryHistory.associations.inventoryItem) {
+  InventoryHistory.belongsTo(InventoryItem, { foreignKey: 'inventoryItemId', as: 'inventoryItem' });
+}
+if (!InventoryHistory.associations.performer) {
+  InventoryHistory.belongsTo(User, { foreignKey: 'performedBy', as: 'performer' });
+}
+if (!Camp.associations.inventoryHistory) {
+  Camp.hasMany(InventoryHistory, { foreignKey: 'campId', as: 'inventoryHistory' });
 }

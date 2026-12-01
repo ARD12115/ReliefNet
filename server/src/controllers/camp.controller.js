@@ -57,12 +57,12 @@ export const getCamps = catchAsync(async (req, res) => {
 
   const skip = (page - 1) * limit;
   const camps = await Camp.findAll({
-    where: finalWhere,
-    include: [{ model: User, as: 'manager', attributes: ['name', 'email'] }],
-    offset: skip,
-    limit: parseInt(limit),
-    order: [['createdAt', 'DESC']]
-  });
+      where: finalWhere,
+      include: [{ model: User, as: 'manager', attributes: ['name', 'email'] }],
+      offset: skip,
+      limit: parseInt(limit),
+      order: [['createdAt', 'DESC']]
+    });
 
   const total = await Camp.count({ where: finalWhere });
 
@@ -82,7 +82,7 @@ export const getCamps = catchAsync(async (req, res) => {
 
 export const getCamp = catchAsync(async (req, res) => {
   const camp = await Camp.findByPk(req.params.id, {
-    include: [{ model: User, as: 'managedBy', attributes: ['name', 'email', 'phone'] }]
+    include: [{ model: User, as: 'manager', attributes: ['name', 'email', 'phone'] }]
   });
 
   if (!camp) {

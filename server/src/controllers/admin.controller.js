@@ -73,7 +73,7 @@ export const getUser = catchAsync(async (req, res) => {
 });
 
 export const updateUser = catchAsync(async (req, res) => {
-  const { name, phone, role, campId, isActive } = req.query;
+  const { name, phone, role, campId, isActive } = req.body;
 
   const updateData = {};
   if (name) updateData.name = name;
@@ -137,7 +137,7 @@ export const activateUser = catchAsync(async (req, res) => {
 });
 
 export const inviteUser = catchAsync(async (req, res) => {
-  const { email, role, campId, name, phone } = req.query;
+  const { email, role, campId, name, phone } = req.body;
 
   const existingUser = await User.findOne({ where: { email } });
   if (existingUser) {
