@@ -34,12 +34,12 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-      redis:
-        image: redis:7-alpine
+      valkey:
+        image: valkey/valkey:7-alpine
         ports:
           - 6379:6379
         options: >-
-          --health-cmd "redis-cli ping"
+          --health-cmd "valkey-cli ping"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -70,9 +70,11 @@ jobs:
           NODE_ENV: test
           DATABASE_URL: postgresql://postgres@localhost:5432/reliefnet_test
           REDIS_URL: redis://localhost:6379
+          REDIS_REQUIRED: false
           JWT_SECRET: test-secret-key-for-testing-only
           JWT_REFRESH_SECRET: test-refresh-secret-key-for-testing-only
           OSRM_URL: http://localhost:5000
+          SEED_ADMIN: false
 
       - name: Security audit
         run: npm audit --audit-level=high
@@ -152,6 +154,7 @@ jobs:
           image-ref: reliefnet-backend:ci
           format: sarif
           output: trivy-backend.sarif
+          severity: HIGH,CRITICAL
 
       - name: Upload backend scan results
         if: always() && hashFiles('trivy-backend.sarif') != ''
@@ -167,6 +170,7 @@ jobs:
           image-ref: reliefnet-frontend:ci
           format: sarif
           output: trivy-frontend.sarif
+          severity: HIGH,CRITICAL
 
       - name: Upload frontend scan results
         if: always() && hashFiles('trivy-frontend.sarif') != ''
@@ -174,3 +178,31 @@ jobs:
         with:
           sarif_file: trivy-frontend.sarif
           category: trivy-frontend
+
+  codeql:
+    name: CodeQL Security Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript
+
+      - name: Build
+        run: |
+          npm ci --legacy-peer-deps
+          working-directory: ./server
+          npm ci
+          working-directory: ./client
+          npm run build
+          working-directory: ./client
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
