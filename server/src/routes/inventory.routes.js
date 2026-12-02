@@ -6,6 +6,7 @@ import {
   getCampInventory,
   updateInventoryItem,
   deleteInventoryItem,
+  bulkUpdateInventory,
   getInventorySummary
 } from '../controllers/inventory.controller.js';
 import { authenticate, authorize } from '../middleware/auth.middleware.js';
@@ -52,5 +53,16 @@ router.patch('/:id', authorize('admin', 'coordinator'), validateObjectId(), [
 ], validate, updateInventoryItem);
 
 router.delete('/:id', authorize('admin', 'coordinator'), validateObjectId(), deleteInventoryItem);
+
+// Bulk inventory update for a camp
+router.post('/camp/:campId/bulk', authorize('admin', 'coordinator'), [
+  validateObjectId('campId'),
+  body('items').isArray({ min: 1 }).withMessage('Items array required'),
+  body('items.*.itemName').trim().notEmpty().withMessage('Item name required'),
+  body('items.*.category').isIn(['food', 'water', 'medicine', 'shelter', 'other', 'clothing', 'sanitation']).withMessage('Invalid category'),
+  body('items.*.quantity').isInt({ min: 0 }).withMessage('Quantity must be non-negative'),
+  body('items.*.unit').optional().isIn(['units', 'kg', 'liters', 'boxes', 'packs', 'bottles', 'rolls', 'meters']),
+  body('items.*.minimumThreshold').optional().isInt({ min: 0 })
+], validate, bulkUpdateInventory);
 
 export default router;

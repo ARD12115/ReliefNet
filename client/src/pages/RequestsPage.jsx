@@ -14,16 +14,17 @@ import { useCampStore } from '../store/campStore';
 import { formatDateTime, formatNumber, getCategoryColor, getUrgencyColor, getStatusColor, getCategoryIcon } from '../utils/helpers';
 import RequestForm from '../components/RequestForm';
 import toast from 'react-hot-toast';
+import { socketService } from '../services/socket';
 
 const RequestsPage = () => {
-  const { 
-    requests, 
-    fetchRequests, 
-    cancelRequest, 
-    isLoading 
+  const {
+    requests,
+    fetchRequests,
+    cancelRequest,
+    isLoading
   } = useRequestStore();
   const { camps } = useCampStore();
-  
+
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [urgencyFilter, setUrgencyFilter] = useState('');
@@ -32,6 +33,22 @@ const RequestsPage = () => {
 
   useEffect(() => {
     fetchRequests({ limit: 100 });
+    // Subscribe to socket events for real-time updates
+    const unsubscribeCreated = socketService.on('request:created', () => {
+      fetchRequests({ limit: 100 });
+      toast.success('New request created');
+    });
+    const unsubscribeUpdated = socketService.on('request:updated', () => {
+      fetchRequests({ limit: 100 });
+    });
+    const unsubscribeDeleted = socketService.on('request:deleted', () => {
+      fetchRequests({ limit: 100 });
+    });
+    return () => {
+      unsubscribeCreated();
+      unsubscribeUpdated();
+      unsubscribeDeleted();
+    };
   }, [fetchRequests]);
 
   const filteredRequests = requests.filter(request => {

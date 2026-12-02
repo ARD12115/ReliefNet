@@ -334,22 +334,129 @@ export const updateUser = catchAsync(async (req, res) => {
   });
 });
 
-export const deleteUser = catchAsync(async (req, res) => {
-  // Soft delete - deactivate user
-  const [, [user]] = await User.update(
-    { isActive: false },
-    { where: { id: req.params.id }, returning: true }
-  );
+// Password reset request
+export const forgotPassword = catchAsync(async (req, res) => {
+  const { email } = req.body;
 
-  if (!user) {
-    throw new AppError('User not found', 404);
+  if (!email) {
+    throw new AppError('Email is required', 400);
   }
 
-  // Revoke all tokens
+  const user = await User.findOne({ where: { email: email.toLowerCase() } });
+  if (!user) {
+    // Don't reveal whether user exists
+    return res.json({
+      success: true,
+      message: 'If an account exists with this email, a password reset link has been sent.'
+    });
+  }
+
+  // Generate reset token
+  const resetToken = jwt.sign(
+    { userId: user.id, type: 'password_reset' },
+    process.env.JWT_REFRESH_SECRET,
+    { expiresIn: '1h' }
+  );
+
+  user.resetPasswordToken = resetToken;
+  user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+  await user.save();
+
+  // In production, send email here. For development, return token in response.
+  if (process.env.NODE_ENV === 'development') {
+    res.json({
+      success: true,
+      message: 'Password reset link has been sent.',
+      data: { resetToken, resetUrl: `/reset-password?token=${resetToken}` }
+    });
+  } else {
+    res.json({
+      success: true,
+      message: 'If an account exists with this email, a password reset link has been sent.'
+    });
+  }
+});
+
+// Password reset confirmation
+export const resetPassword = catchAsync(async (req, res) => {
+  const { token, newPassword } = req.body;
+
+  if (!token || !newPassword) {
+    throw new AppError('Token and new password are required', 400);
+  }
+
+  const validation = validatePassword(newPassword);
+  if (!validation.valid) {
+    throw new AppError(validation.errors[0], 400);
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+  } catch (error) {
+    throw new AppError('Invalid or expired reset token', 401);
+  }
+
+  if (decoded.type !== 'password_reset') {
+    throw new AppError('Invalid reset token', 401);
+  }
+
+  const user = await User.findOne({
+    where: {
+      id: decoded.userId,
+      resetPasswordToken: token,
+      resetPasswordExpires: { [Op.gt]: new Date() }
+    }
+  });
+
+  if (!user) {
+    throw new AppError('Invalid or expired reset token', 401);
+  }
+
+  user.password = newPassword;
+  user.resetPasswordToken = null;
+  user.resetPasswordExpires = null;
+  await user.save();
+
+  // Revoke all existing tokens to force re-login
   await revokeAllUserTokens(user.id);
 
   res.json({
     success: true,
-    message: 'User deactivated successfully'
+    message: 'Password has been reset successfully. Please log in with your new password.'
+  });
+});
+
+// Email verification
+export const verifyEmail = catchAsync(async (req, res) => {
+  const { token } = req.query;
+
+  if (!token) {
+    throw new AppError('Verification token is required', 400);
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+  } catch (error) {
+    throw new AppError('Invalid or expired verification token', 401);
+  }
+
+  if (decoded.type !== 'email_verification') {
+    throw new AppError('Invalid verification token', 401);
+  }
+
+  const user = await User.findByPk(decoded.userId);
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  user.emailVerified = true;
+  user.emailVerificationToken = null;
+  await user.save();
+
+  res.json({
+    success: true,
+    message: 'Email has been verified successfully.'
   });
 });

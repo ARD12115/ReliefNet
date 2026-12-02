@@ -45,6 +45,19 @@ const User = sequelize.define('User', {
     type: DataTypes.INTEGER,
     defaultValue: 0,
   },
+  emailVerified: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+  },
+  emailVerificationToken: {
+    type: DataTypes.TEXT,
+  },
+  resetPasswordToken: {
+    type: DataTypes.TEXT,
+  },
+  resetPasswordExpires: {
+    type: DataTypes.DATE,
+  },
   deletedAt: {
     type: DataTypes.DATE,
   },

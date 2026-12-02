@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import { errorHandler, notFound } from './middleware/error.middleware.js';
+import { sequelize } from './config/db.js';
 
 // Routes
 import authRoutes from './routes/auth.routes.js';
@@ -75,7 +76,7 @@ const createApp = async () => {
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Idempotency-Key'],
     exposedHeaders: ['Content-Length', 'X-Request-Id'],
     maxAge: 86400 // 24 hours
   }))
@@ -87,13 +88,24 @@ const createApp = async () => {
   app.use(cookieParser());
 
   // Health check
-  app.get('/health', (req, res) => {
-    res.json({ 
-      status: 'ok', 
-      timestamp: new Date().toISOString(),
-      uptime: process.uptime()
+    app.get('/health', async (req, res) => {
+      try {
+        await sequelize.authenticate();
+        res.json({ 
+          status: 'ok', 
+          timestamp: new Date().toISOString(),
+          uptime: process.uptime(),
+          database: 'connected'
+        });
+      } catch (error) {
+        res.status(503).json({ 
+          status: 'unhealthy', 
+          timestamp: new Date().toISOString(),
+          database: 'disconnected',
+          error: error.message
+        });
+      }
     });
-  });
 
   // API Routes
     app.use('/api/auth', authRoutes);

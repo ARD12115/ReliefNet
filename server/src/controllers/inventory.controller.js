@@ -182,6 +182,61 @@ export const updateInventoryItem = catchAsync(async (req, res) => {
   });
 });
 
+export const bulkUpdateInventory = catchAsync(async (req, res) => {
+  const { campId } = req.params;
+  const { items } = req.body;
+
+  const camp = await Camp.findByPk(campId);
+  if (!camp) {
+    throw new AppError('Camp not found', 404);
+  }
+
+  if (req.user.role === 'coordinator' && req.user.campId !== campId) {
+    throw new AppError('Access denied', 403);
+  }
+
+  const results = [];
+  const errors = [];
+
+  for (const item of items) {
+    try {
+      const existing = await InventoryItem.findOne({ where: { campId, category: item.category, itemName: item.itemName } });
+      if (existing) {
+        await existing.update({
+          quantity: existing.quantity + (item.quantity || 0),
+          minimumThreshold: item.minimumThreshold || existing.minimumThreshold,
+          unit: item.unit || existing.unit,
+          lastUpdatedBy: req.userId
+        });
+        results.push({ itemName: item.itemName, category: item.category, action: 'updated', quantity: existing.quantity + (item.quantity || 0) });
+      } else {
+        const newItem = await InventoryItem.create({
+          campId,
+          itemName: item.itemName,
+          category: item.category,
+          quantity: item.quantity,
+          unit: item.unit || 'units',
+          minimumThreshold: item.minimumThreshold || 0,
+          lastUpdatedBy: req.userId
+        });
+        results.push({ itemName: item.itemName, category: item.category, action: 'created', quantity: newItem.quantity });
+      }
+    } catch (err) {
+      errors.push({ itemName: item.itemName, error: err.message });
+    }
+  }
+
+  const socketService = getSocketService();
+  socketService.emitToCamp(campId, 'inventory:bulkUpdated', { results, errors, campId });
+  socketService.emitToAdmins('inventory:bulkUpdated', { results, errors, campId });
+
+  res.json({
+    success: true,
+    message: `Bulk update complete: ${results.length} items processed, ${errors.length} errors`,
+    data: { results, errors }
+  });
+});
+
 export const deleteInventoryItem = catchAsync(async (req, res) => {
   const item = await InventoryItem.findByPk(req.params.id, {
     include: [{ model: Camp, as: 'camp', attributes: ['id'] }]

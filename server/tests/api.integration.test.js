@@ -30,8 +30,14 @@ beforeAll(async () => {
   ({ User, Camp, InventoryItem, Request, Transfer } = modelsModule);
   
   app = await createApp();
-  await sequelize.authenticate();
-  await sequelize.sync({ force: true });
+  try {
+    await sequelize.authenticate();
+    await sequelize.sync({ force: true });
+  } catch (error) {
+    console.error('⚠️ Database unavailable for tests:', error.message);
+    console.error('⚠️ Integration tests will be skipped until DB is running.');
+    process.exit(1);
+  }
 });
 
 afterAll(async () => {

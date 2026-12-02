@@ -311,8 +311,15 @@ async function seedDatabase() {
 
     // Ensure tables exist
     console.log('🔧 Syncing database schema...');
-    await sequelize.sync({ alter: true });
-    console.log('✅ Schema synced\n');
+    // DEV ONLY: alter: true is for development schema evolution.
+    // Production uses explicit migrations - never run alter: true in prod.
+    if (process.env.NODE_ENV === 'development') {
+      await sequelize.sync({ alter: true });
+      console.log('✅ Schema synced (development mode)\n');
+    } else {
+      await sequelize.sync();
+      console.log('✅ Schema synced (production mode - no alter)\n');
+    }
 
     // Clear existing data (optional - comment out to preserve)
     console.log('🧹 Clearing existing data...');
@@ -448,7 +455,22 @@ async function seedDatabase() {
 seedDatabase()
   .then(() => {
     console.log('\n✨ All done!');
-    process.exit(0);
+    // Invalidate Redis cache after seed to prevent stale reads
+    if (process.env.REDIS_URL && process.env.REDIS_REQUIRED !== 'false') {
+      const { createClient } = require('redis');
+      const redisClient = createClient({ url: process.env.REDIS_URL });
+      redisClient.connect().then(() => {
+        return redisClient.flushAll();
+      }).then(() => {
+        console.log('🗑️  Redis cache invalidated');
+        process.exit(0);
+      }).catch((err) => {
+        console.log('⚠️  Redis cache invalidation skipped (Redis unavailable):', err.message);
+        process.exit(0);
+      });
+    } else {
+      process.exit(0);
+    }
   })
   .catch((err) => {
     console.error('💥 Fatal error:', err);
