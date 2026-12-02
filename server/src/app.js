@@ -25,7 +25,7 @@ const createApp = async () => {
   const { apiRateLimiter } = await initializeRateLimiters();
   
   const app = express();
-  app.set('trust proxy', 'loopback');
+  app.set('trust proxy', true);
 
   // Security middleware with enhanced headers
   app.use(helmet({
@@ -80,6 +80,25 @@ const createApp = async () => {
     exposedHeaders: ['Content-Length', 'X-Request-Id'],
     maxAge: 86400 // 24 hours
   }))
+
+  // CSRF protection: reject state-changing requests from untrusted origins
+  app.use((req, res, next) => {
+    const mutatingMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
+    if (mutatingMethods.includes(req.method)) {
+      const origin = req.headers.origin;
+      const referer = req.headers.referer;
+      const allowed = allowedOrigins.includes(origin || '');
+      // Allow same-origin requests (no Origin header) and whitelisted origins
+      if (!origin || allowed) {
+        return next();
+      }
+      return res.status(403).json({
+        success: false,
+        message: 'CSRF: origin not allowed',
+      });
+    }
+    next();
+  });
 
   // Apply rate limiting to all API routes
   app.use('/api/', apiRateLimiter);

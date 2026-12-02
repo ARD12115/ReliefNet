@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Truck, 
-  FileText, 
-  MapPin, 
-  Clock, 
-  CheckCircle, 
+import {
+  Truck,
+  FileText,
+  MapPin,
+  Clock,
+  CheckCircle,
   XCircle,
   AlertTriangle,
   User,
@@ -18,6 +18,7 @@ import { useRequestStore } from '../store/requestStore';
 import { useCampStore } from '../store/campStore';
 import { useAuthStore } from '../store/authStore';
 import { useTransferSocket, useDispatcherSocket } from '../hooks/useSocket';
+import api from '../services/api';
 import { formatDistanceToNow } from 'date-fns';
 import TransferCard from '../components/TransferCard';
 import MatchCard from '../components/MatchCard';
@@ -48,9 +49,17 @@ const DispatchDashboard = () => {
     fetchRequests({ limit: 100 });
     fetchRequestStats();
     fetchCamps();
-    // Fetch dispatchers for assignment
-    // This would come from a users API
+    fetchDispatchers();
   }, []);
+
+  const fetchDispatchers = async () => {
+    try {
+      const response = await api.get('/auth/dispatchers');
+      setDispatchers(response.data.data.dispatchers || []);
+    } catch (error) {
+      console.warn('Failed to fetch dispatchers:', error.response?.data?.message || error.message);
+    }
+  };
 
   // Real-time updates
   useTransferSocket(null, {

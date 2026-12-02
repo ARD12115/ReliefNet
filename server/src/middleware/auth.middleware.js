@@ -81,27 +81,39 @@ export const authorize = (...allowedRoles) => {
 export const optionalAuth = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
-    
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return next();
     }
-    
+
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findByPk(decoded.userId);
-    
+
     if (user && user.isActive) {
-      // Check token version for invalidation
-      // Note: optionalAuth silently ignores invalid tokens (doesn't attach user)
-      // while authenticate returns 401. This is intentional for optional auth.
       if (decoded.tokenVersion !== undefined && decoded.tokenVersion !== user.tokenVersion) {
-        return next();
+        return res.status(401).json({
+          success: false,
+          message: 'Token invalidated. Please login again.'
+        });
       }
       req.user = user;
       req.userId = user.id;
     }
     next();
   } catch (error) {
-    next();
+    if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({
+        success: false,
+        message: 'Token expired. Please refresh.'
+      });
+    }
+    if (error.name === 'JsonWebTokenError') {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid token.'
+      });
+    }
+    return next();
   }
 };

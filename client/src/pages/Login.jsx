@@ -126,7 +126,7 @@ const Login = () => {
 
           {/* Footer */}
           <div className="card-footer justify-center text-sm text-slate-500">
-            <p>Demo credentials: admin@reliefnet.org / admin123</p>
+            <p>Demo: admin@reliefnet.org / admin123 · dispatcher@reliefnet.org / dispatcher123 · coordinator@reliefnet.org / coordinator123</p>
           </div>
         </form>
 

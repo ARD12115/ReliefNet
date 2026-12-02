@@ -79,6 +79,40 @@ describe('Auth API', () => {
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
   });
+
+  it('should reject coordinator accessing dispatchers list', async () => {
+    const res = await request(app)
+      .get('/api/auth/dispatchers')
+      .set('Authorization', `Bearer ${authToken}`);
+    expect(res.status).toBe(403);
+    expect(res.body.success).toBe(false);
+  });
+
+  it('should allow admin to list dispatchers', async () => {
+    await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Test Admin',
+        email: 'admin@test.org',
+        password: 'SecurePass123!',
+        role: 'admin',
+      });
+
+    const adminRes = await request(app)
+      .post('/api/auth/login')
+      .send({
+        email: 'admin@test.org',
+        password: 'SecurePass123!',
+      });
+    const adminToken = adminRes.body.data.accessToken;
+
+    const res = await request(app)
+      .get('/api/auth/dispatchers')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(Array.isArray(res.body.data.dispatchers)).toBe(true);
+  });
 });
 
 describe('Camp API', () => {

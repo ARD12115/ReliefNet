@@ -13,12 +13,6 @@ const api = axios.create({
 // Request interceptor for auth
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('reliefnet-auth') 
-      ? JSON.parse(localStorage.getItem('reliefnet-auth')).state?.accessToken 
-      : null;
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
     return config;
   },
   (error) => Promise.reject(error)

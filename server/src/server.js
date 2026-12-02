@@ -16,35 +16,43 @@ const startServer = async () => {
     // Connect to PostgreSQL
     await connectDB();
 
-    // Seed admin user if SEED_ADMIN=true and no admin exists
+    // Seed demo users if SEED_ADMIN=true and no user of that role exists
+    // WARNING: Set SEED_ADMIN=false and strong passwords via env vars in production.
+    //   ADMIN_PASSWORD, DISPATCHER_PASSWORD, COORDINATOR_PASSWORD
     if (process.env.SEED_ADMIN === 'true') {
-      const adminExists = await User.findOne({ where: { role: 'admin' } });
-      if (!adminExists) {
-        await User.create({
-          name: 'Admin',
-          email: 'admin@reliefnet.org',
-          password: 'admin123',
-          role: 'admin',
-          campId: null,
-          phone: '',
-          isActive: true,
-        });
-        console.log('Admin user seeded: admin@reliefnet.org / admin123');
+      const demoUsers = [
+        { name: 'Admin', email: 'admin@reliefnet.org', role: 'admin', envPass: 'ADMIN_PASSWORD', defaultPass: 'admin123' },
+        { name: 'Dispatcher', email: 'dispatcher@reliefnet.org', role: 'dispatcher', envPass: 'DISPATCHER_PASSWORD', defaultPass: 'dispatcher123' },
+        { name: 'Coordinator', email: 'coordinator@reliefnet.org', role: 'coordinator', envPass: 'COORDINATOR_PASSWORD', defaultPass: 'coordinator123' },
+      ];
+      for (const u of demoUsers) {
+        const exists = await User.findOne({ where: { role: u.role } });
+        if (!exists) {
+          await User.create({
+            name: u.name,
+            email: u.email,
+            password: process.env[u.envPass] || u.defaultPass,
+            role: u.role,
+            campId: null,
+            phone: '',
+            isActive: true,
+          });
+          console.log(`${u.role} user seeded: ${u.email} / ${process.env[u.envPass] ? '[set via env]' : u.defaultPass}`);
+        }
       }
     }
-    
     // Create Express app (initializes rate limiters with Redis)
     const app = await createApp();
-    
+
     // Create HTTP server
     const server = http.createServer(app);
-    
+
     // Initialize Socket.IO
     initializeSocketService(server);
-    
+
     // Start matching cron job
     startMatchingCron();
-    
+
     // Start listening
     server.listen(PORT, () => {
       console.log(`
@@ -59,7 +67,7 @@ const startServer = async () => {
 ╚══════════════════════════════════════════════════════════════╝
       `);
     });
-    
+
     // Graceful shutdown
     const gracefulShutdown = async (signal) => {
       console.log(`\nReceived ${signal}. Shutting down gracefully...`);
@@ -69,17 +77,17 @@ const startServer = async () => {
         console.log('Rate limiters shut down');
         process.exit(0);
       });
-      
+
       // Force close after 10 seconds
       setTimeout(() => {
         console.error('Forced shutdown after timeout');
         process.exit(1);
       }, 10000);
     };
-    
+
     process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
     process.on('SIGINT', () => gracefulShutdown('SIGINT'));
-    
+
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);

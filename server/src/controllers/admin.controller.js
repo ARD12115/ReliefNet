@@ -6,7 +6,6 @@ import Request from '../models/Request.js';
 import Transfer from '../models/Transfer.js';
 import { catchAsync } from '../middleware/error.middleware.js';
 import { AppError } from '../middleware/error.middleware.js';
-import bcrypt from 'bcryptjs';
 import { getSocketService } from '../services/socket.service.js';
 
 const generateTempPassword = () => {
@@ -74,6 +73,11 @@ export const getUser = catchAsync(async (req, res) => {
 
 export const updateUser = catchAsync(async (req, res) => {
   const { name, phone, role, campId, isActive } = req.body;
+
+  // Prevent a user from changing their own role (privilege escalation / lockout)
+  if (role && req.params.id === req.user.id) {
+    throw new AppError('Cannot change your own role. Contact another administrator.', 403);
+  }
 
   const updateData = {};
   if (name) updateData.name = name;
@@ -156,22 +160,13 @@ export const inviteUser = catchAsync(async (req, res) => {
     isActive: true,
   });
 
-  // In production, send email with temp password and setup link
-  // For now, return temp password in response (admin only)
-  const accessToken = user.generateAccessToken();
-  const refreshToken = user.generateRefreshToken();
-
-  user.refreshToken = await bcrypt.hash(refreshToken, 12);
-  await user.save();
-
+  // In production, send email with temp password and setup link.
+  // Never return credentials in the API response (visible in logs, proxies, browser DevTools).
   res.status(201).json({
     success: true,
-    message: 'User invited successfully. Share the temporary password securely.',
+    message: 'User invited successfully. Share the temporary password via a secure out-of-band channel.',
     data: {
       user: user.toJSON(),
-      tempPassword,
-      accessToken,
-      refreshToken,
     },
   });
 });

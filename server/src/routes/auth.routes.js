@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { body, query } from 'express-validator';
-import { register, login, refresh, logout, getMe, updateProfile, changePassword, forgotPassword, resetPassword, verifyEmail } from '../controllers/auth.controller.js';
+import { register, login, refresh, logout, getMe, updateProfile, changePassword, forgotPassword, resetPassword, verifyEmail, getDispatchers, joinCamp } from '../controllers/auth.controller.js';
 import { authenticate, authorize } from '../middleware/auth.middleware.js';
 import { validate, validateObjectId } from '../utils/validate.js';
 import { authRateLimiter, strictRateLimiter } from '../middleware/rateLimiter.js';
@@ -66,6 +66,9 @@ router.post('/reset-password', authRateLimiter, [
 router.get('/verify-email', [
   query('token').notEmpty().withMessage('Verification token required'),
 ], validate, verifyEmail);
+
+// Get all dispatchers (for dispatcher assignment dashboard)
+router.get('/dispatchers', authenticate, authorize('admin'), getDispatchers);
 
 // Admin-only user management routes moved to /api/admin/users
 // See admin.routes.js for full user management including invite, deactivate, activate

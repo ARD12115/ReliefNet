@@ -52,3 +52,5 @@ osrm-data/
 
 # Misc
 .eslintcache
+.vercel
+.env*

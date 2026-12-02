@@ -34,7 +34,7 @@ const setRefreshTokenCookie = (res, token) => {
   res.cookie('refreshToken', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
   });
 };
@@ -105,6 +105,10 @@ export const login = catchAsync(async (req, res) => {
     throw new AppError('Account is deactivated', 401);
   }
 
+  if (!user.emailVerified) {
+    throw new AppError('Email not verified. Please verify your email before logging in.', 403);
+  }
+
   const accessToken = signAccessToken(user.id, user.tokenVersion);
   const refreshToken = signRefreshToken(user.id);
 
@@ -125,7 +129,7 @@ export const login = catchAsync(async (req, res) => {
 });
 
 export const refresh = catchAsync(async (req, res) => {
-  const refreshToken = req.cookies.refreshToken || req.body.refreshToken;
+  const refreshToken = req.cookies.refreshToken;
 
   if (!refreshToken) {
     throw new AppError('Refresh token required', 401);
@@ -174,7 +178,7 @@ export const logout = catchAsync(async (req, res) => {
   res.clearCookie('refreshToken', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax'
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
   });
 
   res.json({
@@ -362,19 +366,11 @@ export const forgotPassword = catchAsync(async (req, res) => {
   user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
   await user.save();
 
-  // In production, send email here. For development, return token in response.
-  if (process.env.NODE_ENV === 'development') {
-    res.json({
-      success: true,
-      message: 'Password reset link has been sent.',
-      data: { resetToken, resetUrl: `/reset-password?token=${resetToken}` }
-    });
-  } else {
-    res.json({
-      success: true,
-      message: 'If an account exists with this email, a password reset link has been sent.'
-    });
-  }
+  // Reset token is sent via email (out-of-band). Never return it in the API response.
+  res.json({
+    success: true,
+    message: 'If an account exists with this email, a password reset link has been sent.',
+  });
 });
 
 // Password reset confirmation
@@ -458,5 +454,49 @@ export const verifyEmail = catchAsync(async (req, res) => {
   res.json({
     success: true,
     message: 'Email has been verified successfully.'
+  });
+});
+
+// Get all dispatchers (for dispatcher assignment dropdown)
+export const getDispatchers = catchAsync(async (req, res) => {
+  const dispatchers = await User.findAll({
+    where: { role: 'dispatcher' },
+    attributes: ['id', 'name', 'email']
+  });
+
+  res.json({
+    success: true,
+    data: { dispatchers }
+  });
+});
+
+// Join a camp (coordinator self-assignment)
+export const joinCamp = catchAsync(async (req, res) => {
+  const { campId } = req.body;
+
+  if (!campId) {
+    throw new AppError('Camp ID is required', 400);
+  }
+
+  const camp = await Camp.findByPk(campId);
+  if (!camp) {
+    throw new AppError('Camp not found', 404);
+  }
+
+  const user = await User.findByPk(req.userId);
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  user.campId = campId;
+  await user.save();
+
+  // Revoke tokens to force re-auth with new camp context
+  await revokeAllUserTokens(user.id);
+
+  res.json({
+    success: true,
+    message: `Joined camp: ${camp.name}`,
+    data: { user: user.toJSON() }
   });
 });

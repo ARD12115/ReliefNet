@@ -13,6 +13,7 @@ import { useRequestStore } from '../store/requestStore';
 import { useTransferStore } from '../store/transferStore';
 import { useAuthStore } from '../store/authStore';
 import { useInventorySocket } from '../hooks/useSocket';
+import api from '../services/api';
 import { formatDistanceToNow } from 'date-fns';
 import InventorySummary from '../components/InventorySummary';
 import RecentRequests from '../components/RecentRequests';
@@ -34,6 +35,8 @@ const CoordinatorDashboard = () => {
   const [recentActivity, setRecentActivity] = useState([]);
 
   const campId = user?.campId;
+  const [availableCamps, setAvailableCamps] = useState([]);
+  const [selectedCampId, setSelectedCampId] = useState('');
 
   useEffect(() => {
     if (campId) {
@@ -45,8 +48,24 @@ const CoordinatorDashboard = () => {
       fetchTransfers({ campId, limit: 5 });
       fetchTransferStats(campId);
       fetchCampStats(campId);
+    } else {
+      // Fetch available camps for coordinator to join
+      fetchCamps().then(() => {
+        setAvailableCamps(camps.filter(c => c.isActive));
+      });
     }
-  }, [campId]);
+  }, [campId, camps]);
+
+  const joinCamp = async () => {
+    if (!selectedCampId) return;
+    try {
+      await api.patch('/auth/join-camp', { campId: selectedCampId });
+      // Refresh user data
+      window.location.reload();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to join camp');
+    }
+  };
 
   // Real-time updates
   useInventorySocket(campId, {
@@ -121,7 +140,29 @@ const CoordinatorDashboard = () => {
         <div className="card-body text-center py-12">
           <MapPin className="w-12 h-12 text-slate-300 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-slate-900 mb-2">No Camp Assigned</h3>
-          <p className="text-slate-500 mb-4">Contact your administrator to be assigned to a relief camp.</p>
+          <p className="text-slate-500 mb-4">Select a relief camp to join:</p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <select
+              value={selectedCampId}
+              onChange={(e) => setSelectedCampId(e.target.value)}
+              className="input w-full sm:w-64"
+            >
+              <option value="">Select a camp</option>
+              {availableCamps.map(camp => (
+                <option key={camp.id} value={camp.id}>{camp.name}</option>
+              ))}
+            </select>
+            <button
+              onClick={joinCamp}
+              disabled={!selectedCampId}
+              className="btn-primary"
+            >
+              Join Camp
+            </button>
+          </div>
+          <p className="text-xs text-slate-400 mt-4">
+            If your camp is not listed, contact your administrator.
+          </p>
         </div>
       </div>
     );
