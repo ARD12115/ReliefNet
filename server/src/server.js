@@ -36,8 +36,12 @@ const initApp = async () => {
               campId: null,
               phone: '',
               isActive: true,
+              emailVerified: true,
             });
             console.log(`${u.role} user seeded: ${u.email}`);
+          } else if (!exists.emailVerified) {
+            await exists.update({ emailVerified: true });
+            console.log(`${u.role} user email verified: ${u.email}`);
           }
         }
       }
