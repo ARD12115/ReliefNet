@@ -1,4 +1,5 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { isIP } from 'node:net';
 import { RedisStore } from 'rate-limit-redis';
 import { createClient } from 'redis';
 
@@ -31,7 +32,11 @@ const getRedisClient = async () => {
       throw err;
     }
     console.warn('Rate limiter: Redis unavailable, falling back to memory store');
-    try { await redisClient.quit().catch(() => {}); } catch {}
+    try {
+      await redisClient.quit();
+    } catch (quitError) {
+      console.warn('Rate limiter Redis cleanup failed:', quitError.message);
+    }
     redisClient = null;
     redisReady = false;
     return null;
@@ -60,7 +65,16 @@ const createRedisStore = async (prefix) => {
 const WINDOW_15M = 15 * 60 * 1000;
 const WINDOW_1H = 60 * 60 * 1000;
 
+const getRateLimitKey = (req) => {
+  const vercelIp = process.env.VERCEL === '1' ? req.headers['x-real-ip'] : undefined;
+  const socketIp = req.socket?.remoteAddress;
+  const clientIp = [vercelIp, socketIp].find((value) => typeof value === 'string' && isIP(value.trim()));
+
+  return clientIp ? ipKeyGenerator(clientIp.trim(), 56) : 'unknown';
+};
+
 const baseConfig = {
+  keyGenerator: getRateLimitKey,
   standardHeaders: true,
   legacyHeaders: false,
   handler: (req, res) => {
