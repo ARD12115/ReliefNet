@@ -77,12 +77,6 @@ const baseConfig = {
   keyGenerator: getRateLimitKey,
   standardHeaders: true,
   legacyHeaders: false,
-  handler: (req, res) => {
-    res.status(429).json({
-      success: false,
-      message: 'Too many requests. Please try again later.',
-    });
-  },
 };
 
 let authRateLimiterImpl;
@@ -101,31 +95,41 @@ export const initializeRateLimiters = async () => {
   const authStore = await createRedisStore('rl:auth:');
   const apiStore = await createRedisStore('rl:api:');
   const strictStore = await createRedisStore('rl:strict:');
-  
+
+  const rateLimitHandler = (windowMs) => (req, res) => {
+    res.status(429).set('Retry-After', String(Math.ceil(windowMs / 1000))).json({
+      success: false,
+      message: 'Too many requests. Please try again later.',
+    });
+  };
+
   authRateLimiterImpl = rateLimit({
     ...baseConfig,
     store: authStore,
     windowMs: WINDOW_15M,
     max: 5,
+    handler: rateLimitHandler(WINDOW_15M),
     message: { success: false, message: 'Too many authentication attempts. Please try again in 15 minutes.' },
   });
-  
+
   apiRateLimiter = rateLimit({
     ...baseConfig,
     store: apiStore,
     windowMs: WINDOW_15M,
-    max: 100,
+    max: 600,
+    handler: rateLimitHandler(WINDOW_15M),
     message: { success: false, message: 'Too many API requests. Please try again in 15 minutes.' },
   });
-  
+
   strictRateLimiterImpl = rateLimit({
     ...baseConfig,
     store: strictStore,
     windowMs: WINDOW_1H,
     max: 30,
+    handler: rateLimitHandler(WINDOW_1H),
     message: { success: false, message: 'Too many attempts. Please try again in an hour.' },
   });
-  
+
   return { authRateLimiter: authRateLimiterImpl, apiRateLimiter, strictRateLimiter: strictRateLimiterImpl };
 };
 export const getRateLimiters = () => {

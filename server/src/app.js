@@ -25,7 +25,7 @@ const createApp = async () => {
   const { apiRateLimiter } = await initializeRateLimiters();
   
   const app = express();
-  app.set('trust proxy', false);
+  app.set('trust proxy', true);
 
   // Security middleware with enhanced headers
   app.use(helmet({
