@@ -50,6 +50,13 @@ const initApp = async () => {
 // Vercel serverless handler
 export default async (req, res) => {
   const app = await initApp();
+
+  // Restore original URL for Express routing (Vercel rewrites path)
+  const originalUrl = req.headers['x-vercel-original-url'];
+  if (originalUrl) {
+    req.url = originalUrl;
+  }
+
   return app(req, res);
 };
 

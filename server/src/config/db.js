@@ -1,3 +1,4 @@
+import pg from 'pg';
 import { Sequelize } from 'sequelize';
 
 const sslConfig = process.env.DB_SSL_REQUIRED === 'true'
@@ -14,6 +15,7 @@ const sslConfig = process.env.DB_SSL_REQUIRED === 'true'
 
 const sequelize = new Sequelize(process.env.DATABASE_URL, {
   dialect: 'postgres',
+  dialectModule: pg,
   logging: process.env.NODE_ENV === 'development' ? console.log : false,
   pool: { max: 10, min: 0, acquire: 30000, idle: 10000 },
   ...(Object.keys(sslConfig).length > 0 && { dialectOptions: { ssl: sslConfig } }),
