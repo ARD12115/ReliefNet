@@ -13,13 +13,14 @@ export const createCamp = catchAsync(async (req, res) => {
 
   const camp = await Camp.create({
     name,
-    location,
+    latitude: location?.lat,
+    longitude: location?.lng,
+    address,
     capacity,
     contactPerson,
     contactPhone,
     contactEmail,
-    address,
-    createdBy: req.userId
+    managedBy: req.userId
   });
 
   res.status(201).json({

@@ -1,348 +1,215 @@
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/authStore';
-import {
-  subscribeToInventory,
-  subscribeToRequests,
-  subscribeToTransfers,
-  subscribeToAllInventory,
-  subscribeToAllRequests,
-  subscribeToAllTransfers,
-  subscribeToAllCamps
-} from '../services/supabase';
-
-let isInitialized = false;
+import { socketService } from '../services/socket';
 
 export const useSocket = () => {
-  const { accessToken, isAuthenticated, user } = useAuthStore();
+  const { accessToken, isAuthenticated } = useAuthStore();
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated && accessToken) {
-      setIsConnected(true);
+      socketService.connect();
+      
+      const checkConnection = setInterval(() => {
+        setIsConnected(socketService.isConnected());
+      }, 1000);
+
+      return () => {
+        clearInterval(checkConnection);
+        socketService.disconnect();
+      };
     } else {
+      socketService.disconnect();
       setIsConnected(false);
     }
   }, [isAuthenticated, accessToken]);
 
-  // Supabase Realtime is connectionless - no explicit connect/disconnect needed.
-  // Subscriptions are managed per-hook via subscribeTo* functions.
+  const on = (event, callback) => {
+    return socketService.on(event, callback);
+  };
+
+  const off = (event, callback) => {
+    socketService.off(event, callback);
+  };
+
+  const joinCamp = (campId) => {
+    socketService.joinCamp(campId);
+  };
+
+  const leaveCamp = (campId) => {
+    socketService.leaveCamp(campId);
+  };
 
   return {
     isConnected,
-    joinCamp: () => {},
-    leaveCamp: () => {}
+    on,
+    off,
+    joinCamp,
+    leaveCamp
   };
 };
 
 export const useInventorySocket = (campId, callbacks = {}) => {
-  const { user } = useAuthStore();
-  const [isConnected, setIsConnected] = useState(false);
+  const { on, off, joinCamp, leaveCamp, isConnected } = useSocket();
 
   useEffect(() => {
-    if (!campId) return;
+    if (campId) {
+      joinCamp(campId);
+    }
 
-    const channels = [];
+    const unsubscribers = [];
 
     if (callbacks.onInventoryUpdated) {
-      channels.push(
-        subscribeToInventory(campId, (payload) => {
-          setIsConnected(true);
-          callbacks.onInventoryUpdated(payload);
-        })
-      );
+      unsubscribers.push(on('inventory:updated', callbacks.onInventoryUpdated));
     }
     if (callbacks.onInventoryBulkUpdated) {
-      channels.push(
-        subscribeToInventory(campId, (payload) => {
-          setIsConnected(true);
-          callbacks.onInventoryBulkUpdated(payload);
-        })
-      );
+      unsubscribers.push(on('inventory:bulkUpdated', callbacks.onInventoryBulkUpdated));
     }
     if (callbacks.onInventoryDeleted) {
-      channels.push(
-        subscribeToInventory(campId, (payload) => {
-          setIsConnected(true);
-          callbacks.onInventoryDeleted(payload);
-        })
-      );
+      unsubscribers.push(on('inventory:deleted', callbacks.onInventoryDeleted));
     }
 
     return () => {
-      channels.forEach((ch) => ch());
+      unsubscribers.forEach(unsub => unsub());
+      if (campId) {
+        leaveCamp(campId);
+      }
     };
-  }, [campId, callbacks]);
+  }, [campId, callbacks.onInventoryUpdated, callbacks.onInventoryBulkUpdated, callbacks.onInventoryDeleted, on, off, joinCamp, leaveCamp]);
 
   return { isConnected };
 };
 
 export const useRequestSocket = (campId, callbacks = {}) => {
-  const [isConnected, setIsConnected] = useState(false);
+  const { on, off, joinCamp, leaveCamp, isConnected } = useSocket();
 
   useEffect(() => {
-    if (!campId) return;
+    if (campId) {
+      joinCamp(campId);
+    }
 
-    const channels = [];
+    const unsubscribers = [];
 
     if (callbacks.onRequestCreated) {
-      channels.push(
-        subscribeToRequests(campId, (payload) => {
-          setIsConnected(true);
-          callbacks.onRequestCreated(payload);
-        })
-      );
+      unsubscribers.push(on('request:created', callbacks.onRequestCreated));
     }
     if (callbacks.onRequestUpdated) {
-      channels.push(
-        subscribeToRequests(campId, (payload) => {
-          setIsConnected(true);
-          callbacks.onRequestUpdated(payload);
-        })
-      );
+      unsubscribers.push(on('request:updated', callbacks.onRequestUpdated));
     }
 
     return () => {
-      channels.forEach((ch) => ch());
+      unsubscribers.forEach(unsub => unsub());
+      if (campId) {
+        leaveCamp(campId);
+      }
     };
-  }, [campId, callbacks]);
+  }, [campId, callbacks.onRequestCreated, callbacks.onRequestUpdated, on, off, joinCamp, leaveCamp]);
 
   return { isConnected };
 };
 
 export const useTransferSocket = (campId, callbacks = {}) => {
-  const { user } = useAuthStore();
-  const [isConnected, setIsConnected] = useState(false);
+  const { on, off, joinCamp, leaveCamp, isConnected } = useSocket();
 
   useEffect(() => {
-    const campIds = campId ? [campId] : [];
-    if (user?.role === 'dispatcher' || user?.role === 'admin') {
-      // Dispatchers and admins see all transfers
-      const allChannel = subscribeToAllTransfers((payload) => {
-        setIsConnected(true);
-        if (callbacks.onTransferCreated && payload.eventType === 'INSERT') {
-          callbacks.onTransferCreated(payload);
-        }
-        if (callbacks.onTransferUpdated && payload.eventType === 'UPDATE') {
-          callbacks.onTransferUpdated(payload);
-        }
-        if (callbacks.onTransferAssigned && payload.eventType === 'UPDATE') {
-          callbacks.onTransferAssigned(payload);
-        }
-        if (callbacks.onMatchFound && payload.eventType === 'INSERT') {
-          callbacks.onMatchFound(payload);
-        }
-      });
-      channels.push(allChannel);
-    } else if (campIds.length > 0) {
-      // Coordinators see transfers for their camp
-      channels.push(
-        subscribeToTransfers(campIds, (payload) => {
-          setIsConnected(true);
-          if (callbacks.onTransferCreated && payload.eventType === 'INSERT') {
-            callbacks.onTransferCreated(payload);
-          }
-          if (callbacks.onTransferUpdated && payload.eventType === 'UPDATE') {
-            callbacks.onTransferUpdated(payload);
-          }
-          if (callbacks.onTransferAssigned && payload.eventType === 'UPDATE') {
-            callbacks.onTransferAssigned(payload);
-          }
-          if (callbacks.onMatchFound && payload.eventType === 'INSERT') {
-            callbacks.onMatchFound(payload);
-          }
-        })
-      );
+    if (campId) {
+      joinCamp(campId);
+    }
+
+    const unsubscribers = [];
+
+    if (callbacks.onTransferCreated) {
+      unsubscribers.push(on('transfer:created', callbacks.onTransferCreated));
+    }
+    if (callbacks.onTransferUpdated) {
+      unsubscribers.push(on('transfer:updated', callbacks.onTransferUpdated));
+    }
+    if (callbacks.onTransferAssigned) {
+      unsubscribers.push(on('transfer:assigned', callbacks.onTransferAssigned));
+    }
+    if (callbacks.onMatchFound) {
+      unsubscribers.push(on('match:found', callbacks.onMatchFound));
     }
 
     return () => {
-      channels.forEach((ch) => ch());
+      unsubscribers.forEach(unsub => unsub());
+      if (campId) {
+        leaveCamp(campId);
+      }
     };
-  }, [campId, user, callbacks]);
+  }, [campId, callbacks.onTransferCreated, callbacks.onTransferUpdated, callbacks.onTransferAssigned, callbacks.onMatchFound, on, off, joinCamp, leaveCamp]);
 
   return { isConnected };
 };
 
 export const useAdminSocket = (callbacks = {}) => {
-  const { user } = useAuthStore();
-  const [isConnected, setIsConnected] = useState(false);
+  const { on, off, isConnected } = useSocket();
 
   useEffect(() => {
-    if (user?.role !== 'admin') return;
-
-    const channels = [];
+    const unsubscribers = [];
 
     if (callbacks.onInventoryUpdated) {
-      channels.push(
-        subscribeToAllInventory((payload) => {
-          setIsConnected(true);
-          callbacks.onInventoryUpdated(payload);
-        })
-      );
+      unsubscribers.push(on('inventory:updated', callbacks.onInventoryUpdated));
     }
     if (callbacks.onRequestCreated) {
-      channels.push(
-        subscribeToAllRequests((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'INSERT') {
-            callbacks.onRequestCreated(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('request:created', callbacks.onRequestCreated));
     }
     if (callbacks.onRequestUpdated) {
-      channels.push(
-        subscribeToAllRequests((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'UPDATE') {
-            callbacks.onRequestUpdated(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('request:updated', callbacks.onRequestUpdated));
     }
     if (callbacks.onTransferCreated) {
-      channels.push(
-        subscribeToAllTransfers((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'INSERT') {
-            callbacks.onTransferCreated(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('transfer:created', callbacks.onTransferCreated));
     }
     if (callbacks.onTransferUpdated) {
-      channels.push(
-        subscribeToAllTransfers((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'UPDATE') {
-            callbacks.onTransferUpdated(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('transfer:updated', callbacks.onTransferUpdated));
     }
     if (callbacks.onCampCreated) {
-      channels.push(
-        subscribeToAllCamps((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'INSERT') {
-            callbacks.onCampCreated(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('camp:created', callbacks.onCampCreated));
     }
     if (callbacks.onCampUpdated) {
-      channels.push(
-        subscribeToAllCamps((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'UPDATE') {
-            callbacks.onCampUpdated(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('camp:updated', callbacks.onCampUpdated));
     }
     if (callbacks.onStatsUpdated) {
-      // Stats are derived data; refetch on any table change
-      channels.push(
-        subscribeToAllInventory(() => {
-          setIsConnected(true);
-          callbacks.onStatsUpdated();
-        })
-      );
-      channels.push(
-        subscribeToAllRequests(() => {
-          setIsConnected(true);
-          callbacks.onStatsUpdated();
-        })
-      );
-      channels.push(
-        subscribeToAllTransfers(() => {
-          setIsConnected(true);
-          callbacks.onStatsUpdated();
-        })
-      );
+      unsubscribers.push(on('stats:updated', callbacks.onStatsUpdated));
     }
 
     return () => {
-      channels.forEach((ch) => ch());
+      unsubscribers.forEach(unsub => unsub());
     };
-  }, [user, callbacks]);
+  }, [callbacks, on, off]);
 
   return { isConnected };
 };
 
 export const useDispatcherSocket = (callbacks = {}) => {
-  const { user } = useAuthStore();
-  const [isConnected, setIsConnected] = useState(false);
+  const { on, off, isConnected } = useSocket();
 
   useEffect(() => {
-    if (user?.role !== 'dispatcher') return;
-
-    const channels = [];
+    const unsubscribers = [];
 
     if (callbacks.onRequestCreated) {
-      channels.push(
-        subscribeToAllRequests((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'INSERT') {
-            callbacks.onRequestCreated(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('request:created', callbacks.onRequestCreated));
     }
     if (callbacks.onRequestUpdated) {
-      channels.push(
-        subscribeToAllRequests((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'UPDATE') {
-            callbacks.onRequestUpdated(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('request:updated', callbacks.onRequestUpdated));
     }
     if (callbacks.onTransferCreated) {
-      channels.push(
-        subscribeToAllTransfers((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'INSERT') {
-            callbacks.onTransferCreated(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('transfer:created', callbacks.onTransferCreated));
     }
     if (callbacks.onTransferUpdated) {
-      channels.push(
-        subscribeToAllTransfers((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'UPDATE') {
-            callbacks.onTransferUpdated(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('transfer:updated', callbacks.onTransferUpdated));
     }
     if (callbacks.onTransferAssigned) {
-      channels.push(
-        subscribeToAllTransfers((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'UPDATE') {
-            callbacks.onTransferAssigned(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('transfer:assigned', callbacks.onTransferAssigned));
     }
     if (callbacks.onMatchFound) {
-      channels.push(
-        subscribeToAllTransfers((payload) => {
-          setIsConnected(true);
-          if (payload.eventType === 'INSERT') {
-            callbacks.onMatchFound(payload);
-          }
-        })
-      );
+      unsubscribers.push(on('match:found', callbacks.onMatchFound));
     }
 
     return () => {
-      channels.forEach((ch) => ch());
+      unsubscribers.forEach(unsub => unsub());
     };
-  }, [user, callbacks]);
+  }, [callbacks, on, off]);
 
   return { isConnected };
 };

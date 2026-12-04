@@ -4,7 +4,9 @@ dotenv.config();
 import http from 'http';
 import createApp from './app.js';
 import connectDB from './config/db.js';
+import { initializeSocketService } from './services/socket.service.js';
 import { startMatchingCron } from './services/matching.service.js';
+import { shutdownRateLimiters } from './middleware/rateLimiter.js';
 import User from './models/User.js';
 
 const PORT = process.env.PORT || 4000;
@@ -68,6 +70,7 @@ if (process.env.VERCEL !== '1') {
     try {
       const app = await initApp();
       const server = http.createServer(app);
+      initializeSocketService(server);
       startMatchingCron();
       server.listen(PORT, () => {
         console.log(`\nServer running on port ${PORT}\nEnvironment: ${process.env.NODE_ENV || 'development'}\nAPI: http://localhost:${PORT}/api\nHealth: http://localhost:${PORT}/health\n`);

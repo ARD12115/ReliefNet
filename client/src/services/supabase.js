@@ -74,9 +74,9 @@ export function subscribeToTransfers(campIds, callback) {
     return () => {};
   }
 
-  const filters = campIds.map((id) => `fromCampId=eq.${id}`).join(' or ');
-  const toFilters = campIds.map((id) => `toCampId=eq.${id}`).join(' or ');
-  const combinedFilter = `(${filters}) or (${toFilters})`;
+  const filters = campIds.map((id) => `fromCampId.eq.${id}`).join(',');
+  const toFilters = campIds.map((id) => `toCampId.eq.${id}`).join(',');
+  const combinedFilter = `or=(${filters},${toFilters})`;
 
   return subscribeToTable('transfers', {
     event: '*',

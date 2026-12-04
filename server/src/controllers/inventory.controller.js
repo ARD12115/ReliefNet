@@ -141,7 +141,6 @@ export const updateInventoryItem = catchAsync(async (req, res) => {
   }
 
   const previousQuantity = item.quantity;
-  const quantityChange = quantity !== undefined ? quantity - previousQuantity : 0;
 
   const updateData = { lastUpdatedBy: req.userId };
   if (quantity !== undefined) updateData.quantity = quantity;

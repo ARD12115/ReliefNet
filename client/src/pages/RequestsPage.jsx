@@ -14,7 +14,7 @@ import { useCampStore } from '../store/campStore';
 import { formatDateTime, formatNumber, getCategoryColor, getUrgencyColor, getStatusColor, getCategoryIcon } from '../utils/helpers';
 import RequestForm from '../components/RequestForm';
 import toast from 'react-hot-toast';
-import { subscribeToAllRequests } from '../services/supabase';
+import { socketService } from '../services/socket';
 
 const RequestsPage = () => {
   const {
@@ -33,19 +33,21 @@ const RequestsPage = () => {
 
   useEffect(() => {
     fetchRequests({ limit: 100 });
-
-    // Subscribe to realtime request changes via Supabase
-    const unsubscribe = subscribeToAllRequests((payload) => {
-      if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE' || payload.eventType === 'DELETE') {
-        fetchRequests({ limit: 100 });
-        if (payload.eventType === 'INSERT') {
-          toast.success('New request created');
-        }
-      }
+    // Subscribe to socket events for real-time updates
+    const unsubscribeCreated = socketService.on('request:created', () => {
+      fetchRequests({ limit: 100 });
+      toast.success('New request created');
     });
-
+    const unsubscribeUpdated = socketService.on('request:updated', () => {
+      fetchRequests({ limit: 100 });
+    });
+    const unsubscribeDeleted = socketService.on('request:deleted', () => {
+      fetchRequests({ limit: 100 });
+    });
     return () => {
-      unsubscribe();
+      unsubscribeCreated();
+      unsubscribeUpdated();
+      unsubscribeDeleted();
     };
   }, [fetchRequests]);
 
