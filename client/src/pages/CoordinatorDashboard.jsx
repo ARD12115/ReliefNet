@@ -99,41 +99,6 @@ const CoordinatorDashboard = () => {
     }
   }, [stats.inventory, stats.requests, stats.transfers]);
 
-  const statCards = [
-    {
-      title: 'Inventory Items',
-      value: stats.inventory?.overall?.totalItems || 0,
-      subtitle: `${stats.inventory?.overall?.lowStockCount || 0} low stock`,
-      icon: Package,
-      color: 'text-primary-600 bg-primary-100',
-      trend: stats.inventory?.overall?.outOfStockCount > 0 ? 'danger' : 'success'
-    },
-    {
-      title: 'Active Requests',
-      value: stats.requests?.totalOpen || 0,
-      subtitle: `${stats.requests?.byUrgency?.find(u => u.urgency === 'critical')?.count || 0} critical`,
-      icon: FileText,
-      color: 'text-danger-600 bg-danger-100',
-      trend: stats.requests?.byUrgency?.find(u => u.urgency === 'critical')?.count > 0 ? 'danger' : 'neutral'
-      },
-      {
-      title: 'Pending Transfers',
-      value: stats.transfers?.byStatus?.find(s => s.status === 'proposed')?.count || 0,
-      subtitle: `${stats.transfers?.byStatus?.find(s => s.status === 'in_transit')?.count || 0} in transit`,
-      icon: Truck,
-      color: 'text-warning-600 bg-warning-100',
-      trend: 'neutral'
-    },
-    {
-      title: 'Delivered This Month',
-      value: stats.transfers?.totalDelivered || 0,
-      subtitle: `${stats.transfers?.totalQuantityDelivered || 0} units moved`,
-      icon: CheckCircle,
-      color: 'text-green-600 bg-green-100',
-      trend: 'success'
-    }
-  ];
-
   if (!campId) {
     return (
       <div className="card">
@@ -199,15 +164,15 @@ const CoordinatorDashboard = () => {
         <StatCard
           title="Active Requests"
           value={stats.requests?.totalOpen || 0}
-          subtitle={`${stats.requests?.byUrgency?.find(u => u.id === 'critical')?.count || 0} critical`}
+          subtitle={`${stats.requests?.byUrgency?.find(u => u.urgency === 'critical')?.count || 0} critical`}
           Icon={FileText}
           color="text-danger-600 bg-danger-100"
-          trend={stats.requests?.byUrgency?.find(u => u.id === 'critical')?.count > 0 ? 'danger' : 'neutral'}
+          trend={stats.requests?.byUrgency?.find(u => u.urgency === 'critical')?.count > 0 ? 'danger' : 'neutral'}
         />
         <StatCard
           title="Pending Transfers"
-          value={stats.transfers?.byStatus?.find(s => s.id === 'proposed')?.count || 0}
-          subtitle={`${stats.transfers?.byStatus?.find(s => s.id === 'in_transit')?.count || 0} in transit`}
+          value={stats.transfers?.byStatus?.find(s => s.status === 'proposed')?.count || 0}
+          subtitle={`${stats.transfers?.byStatus?.find(s => s.status === 'in_transit')?.count || 0} in transit`}
           Icon={Truck}
           color="text-warning-600 bg-warning-100"
           trend="neutral"

@@ -68,7 +68,10 @@ router.get('/verify-email', [
 ], validate, verifyEmail);
 
 // Get all dispatchers (for dispatcher assignment dashboard)
-router.get('/dispatchers', authenticate, authorize('admin'), getDispatchers);
+router.get('/dispatchers', authenticate, authorize('admin', 'dispatcher'), getDispatchers);
+
+// Join a camp (coordinator self-assignment)
+router.patch('/join-camp', authenticate, authorize('admin', 'coordinator'), joinCamp);
 
 // Admin-only user management routes moved to /api/admin/users
 // See admin.routes.js for full user management including invite, deactivate, activate
