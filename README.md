@@ -9,12 +9,11 @@ A real-time relief coordination platform that matches supply surplus at one reli
 - Tailwind CSS + shadcn/ui components
 - Leaflet.js / React-Leaflet for maps
 - Zustand for state management
-- Socket.IO client for real-time updates
+- Supabase Realtime for live updates
 
 ### Backend
 - Node.js + Express.js
 - PostgreSQL + Sequelize
-- Socket.IO for WebSocket
 - JWT authentication
 - OSRM (Open Source Routing Machine) for routing
 
@@ -22,7 +21,6 @@ A real-time relief coordination platform that matches supply surplus at one reli
 - Docker + docker-compose
 - PostgreSQL / Local PostgreSQL
 - GitHub Actions CI
-- **Valkey** (Redis-compatible) for rate limiting
 
 ## Quick Start
 
@@ -149,20 +147,29 @@ ReliefNet/
 - `DELETE /api/transfers/:id` - Delete transfer (admin)
 - `GET /api/transfers/stats` - Transfer statistics
 
-## Real-time Events (Socket.IO)
+## Real-time Events (Supabase Realtime)
+
+Frontend subscribes to PostgreSQL table changes via Supabase Realtime (`postgres_changes`).
+The backend writes to Supabase PostgreSQL; Supabase pushes updates to subscribed clients.
+
+### Subscribed tables
+
+- `inventory_items` — inventory created/updated/deleted
+- `requests` — request created/updated/cancelled
+- `transfers` — transfer created/updated/assigned/deleted
+- `camps` — camp created/updated/deleted
 
 ### Client → Server
-- `joinCamp(campId)` - Join camp room
-- `leaveCamp(campId)` - Leave camp room
+
+All real-time updates flow through standard REST API writes. The backend no longer
+maintains WebSocket connections; Supabase Realtime handles push delivery.
 
 ### Server → Client
-- `inventory:updated` - Inventory changed
-- `request:created` - New request
-- `request:updated` - Request updated
-- `transfer:created` - New transfer proposed
-- `transfer:updated` - Transfer status changed
-- `match:found` - New supply-demand match
-- `stats:updated` - Dashboard stats updated
+
+Supabase Realtime emits `postgres_changes` events on INSERT/UPDATE/DELETE for each
+table above. Frontend hooks (`useInventorySocket`, `useRequestSocket`,
+`useTransferSocket`, `useAdminSocket`, `useDispatcherSocket`) subscribe to the
+relevant tables and re-fetch or update local Zustand state on change.
 
 ## User Roles
 
@@ -197,10 +204,17 @@ NODE_ENV=development
 PORT=4000
 CLIENT_URL=http://localhost:5173
 DATABASE_URL=postgresql://postgres:***@localhost:5432/reliefnet
-VALKEY_URL=redis://localhost:6379
 JWT_SECRET=your-secret-key
 JWT_REFRESH_SECRET=your-refresh-secret
 OSRM_URL=http://localhost:5000
+```
+
+### Client environment variables (`client/.env`)
+
+```env
+VITE_API_URL=http://localhost:4000/api
+VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<your-anon-public-key>
 ```
 
 ## Development
