@@ -72,7 +72,7 @@ const AdminDashboard = () => {
           { name: 'Cancelled', value: stats.transfers.byStatus?.find(s => s.status === 'cancelled')?.count || 0 }
         ].filter(d => d.value > 0),
         inventoryByCategory: stats.inventory.byCategory?.map(c => ({
-          name: c.id,
+          name: c.category,
           items: c.totalItems,
           quantity: c.totalQuantity
         })) || []
@@ -100,9 +100,9 @@ const AdminDashboard = () => {
           fetchTransferStats()
         ]);
         setStats({
-          inventory: inventory.data,
-          requests: requests.data,
-          transfers: transfers.data,
+          inventory,
+          requests,
+          transfers,
           camps: { total: camps.length, active: camps.filter(c => c.status === 'active').length }
         });
       } catch (error) {

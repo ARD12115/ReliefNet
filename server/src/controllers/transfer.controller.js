@@ -7,7 +7,6 @@ import Camp from '../models/Camp.js';
 import User from '../models/User.js';
 import { catchAsync } from '../middleware/error.middleware.js';
 import { AppError } from '../middleware/error.middleware.js';
-import { getSocketService } from '../services/socket.service.js';
 import { getRoutingService } from '../services/routing.service.js';
 import '../models/associations.js';
 
@@ -139,13 +138,6 @@ export const assignTransfer = catchAsync(async (req, res) => {
   const populatedTransfer = await Transfer.findByPk(transfer.id, {
     include: [CAMP_INCLUDE, TO_CAMP_INCLUDE, REQUEST_INCLUDE, ASSIGNEE_INCLUDE]
   });
-
-  const socketService = getSocketService();
-  socketService.emitToCamp(transfer.fromCampId, 'transfer:updated', populatedTransfer);
-  socketService.emitToCamp(transfer.toCampId, 'transfer:updated', populatedTransfer);
-  socketService.emitToUser(assignee.id, 'transfer:assigned', populatedTransfer);
-  socketService.emitToAdmins('transfer:updated', populatedTransfer);
-  socketService.emitToDispatchers('transfer:updated', populatedTransfer);
 
   res.json({
     success: true,
@@ -345,29 +337,6 @@ export const updateTransferStatus = catchAsync(async (req, res) => {
     include: [CAMP_INCLUDE, TO_CAMP_INCLUDE, REQUEST_INCLUDE, ASSIGNEE_INCLUDE]
   });
 
-  const socketService = getSocketService();
-  socketService.emitToCamp(transfer.fromCampId, 'transfer:updated', populatedTransfer);
-  socketService.emitToCamp(transfer.toCampId, 'transfer:updated', populatedTransfer);
-  if (transfer.assignedTo) {
-    socketService.emitToUser(transfer.assignedTo, 'transfer:updated', populatedTransfer);
-  }
-  socketService.emitToAdmins('transfer:updated', populatedTransfer);
-  socketService.emitToDispatchers('transfer:updated', populatedTransfer);
-
-  // Trigger matching re-check after delivery/cancellation
-  if (['delivered', 'cancelled', 'failed'].includes(status)) {
-    socketService.emitToMatchingEngine('transfer:completed', {
-      campId: transfer.fromCampId,
-      category: transfer.category,
-      itemName: transfer.itemName
-    });
-    socketService.emitToMatchingEngine('transfer:completed', {
-      campId: transfer.toCampId,
-      category: transfer.category,
-      itemName: transfer.itemName
-    });
-  }
-
   res.json({
     success: true,
     message: `Transfer status updated to ${status}`,
@@ -387,9 +356,6 @@ export const deleteTransfer = catchAsync(async (req, res) => {
   }
 
   await Transfer.destroy({ where: { id: req.params.id } });
-
-  const socketService = getSocketService();
-  socketService.emitToAdmins('transfer:deleted', { id: req.params.id });
 
   res.json({
     success: true,
@@ -517,12 +483,6 @@ export const createManualTransfer = catchAsync(async (req, res) => {
   const populatedTransfer = await Transfer.findByPk(transfer.id, {
     include: [CAMP_INCLUDE, TO_CAMP_INCLUDE, REQUEST_INCLUDE, CREATOR_INCLUDE]
   });
-
-  const socketService = getSocketService();
-  socketService.emitToCamp(fromCampId, 'transfer:created', populatedTransfer);
-  socketService.emitToCamp(toCampId, 'transfer:created', populatedTransfer);
-  socketService.emitToAdmins('transfer:created', populatedTransfer);
-  socketService.emitToDispatchers('transfer:created', populatedTransfer);
 
   res.status(201).json({
     success: true,

@@ -6,7 +6,6 @@ import Request from '../models/Request.js';
 import Transfer from '../models/Transfer.js';
 import { catchAsync } from '../middleware/error.middleware.js';
 import { AppError } from '../middleware/error.middleware.js';
-import { getSocketService } from '../services/socket.service.js';
 
 const generateTempPassword = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
@@ -112,9 +111,6 @@ export const deactivateUser = catchAsync(async (req, res) => {
   if (!user) {
     throw new AppError('User not found', 404);
   }
-
-  const socketService = getSocketService();
-  socketService.emitToAdmins('user:deactivated', { id: user.id });
 
   res.json({
     success: true,

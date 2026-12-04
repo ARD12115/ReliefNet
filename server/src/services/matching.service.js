@@ -3,7 +3,6 @@ import Request from '../models/Request.js';
 import Transfer from '../models/Transfer.js';
 import Camp from '../models/Camp.js';
 import { getRoutingService } from './routing.service.js';
-import { getSocketService } from './socket.service.js';
 import { Op } from 'sequelize';
 import '../models/associations.js';
 
@@ -247,28 +246,6 @@ class MatchingService {
         request.status = 'matched';
         await request.save();
       }
-
-      // Emit real-time event
-      const socketService = getSocketService();
-      const populatedTransfer = await Transfer.findByPk(transfer.id, {
-        include: [
-          { model: Camp, as: 'fromCamp', attributes: ['id', 'name', 'latitude', 'longitude'] },
-          { model: Camp, as: 'toCamp', attributes: ['id', 'name', 'latitude', 'longitude'] },
-          { model: Request, as: 'request', attributes: ['id', 'itemName', 'category', 'urgency'] }
-        ]
-      });
-
-      socketService.emitToCamp(request.campId, 'transfer:created', populatedTransfer);
-      socketService.emitToCamp(match.camp.id, 'transfer:created', populatedTransfer);
-      socketService.emitToAdmins('transfer:created', populatedTransfer);
-      socketService.emitToDispatchers('transfer:created', populatedTransfer);
-      socketService.emitToCamp(request.campId, 'match:found', {
-        requestId: request.id,
-        fromCamp: match.camp,
-        quantity: quantityToTransfer,
-        distanceKm: match.distanceKm,
-        estimatedDuration: match.durationMinutes
-      });
     }
 
     if (createdTransfers.length > 0) {

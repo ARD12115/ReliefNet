@@ -6,7 +6,6 @@ import User from '../models/User.js';
 import '../models/associations.js';
 import { catchAsync } from '../middleware/error.middleware.js';
 import { AppError } from '../middleware/error.middleware.js';
-import { getSocketService } from '../services/socket.service.js';
 
 export const createRequest = catchAsync(async (req, res) => {
   const { campId, category, itemName, quantityNeeded, unit, urgency, description } = req.body;
@@ -41,18 +40,6 @@ export const createRequest = catchAsync(async (req, res) => {
         { model: User, as: 'requester', attributes: ['name', 'email'] }
       ]
     });
-
-  const socketService = getSocketService();
-  socketService.emitToCamp(campId, 'request:created', populatedRequest);
-  socketService.emitToAdmins('request:created', populatedRequest);
-  socketService.emitToDispatchers('request:created', populatedRequest);
-
-  socketService.emitToMatchingEngine('request:created', {
-    requestId: request.id,
-    campId,
-    category,
-    itemName
-  });
 
   res.status(201).json({
     success: true,
@@ -174,20 +161,6 @@ export const updateRequest = catchAsync(async (req, res) => {
     ]
   });
 
-  const socketService = getSocketService();
-  socketService.emitToCamp(request.campId, 'request:updated', updatedRequest);
-  socketService.emitToAdmins('request:updated', updatedRequest);
-  socketService.emitToDispatchers('request:updated', updatedRequest);
-
-  if (quantityNeeded !== undefined || urgency) {
-    socketService.emitToMatchingEngine('request:updated', {
-      requestId: request.id,
-      campId: request.campId,
-      category: request.category,
-      itemName: request.itemName
-    });
-  }
-
   res.json({
     success: true,
     message: 'Request updated',
@@ -233,17 +206,6 @@ export const cancelRequest = catchAsync(async (req, res) => {
       { model: Camp, as: 'camp', attributes: ['name', 'latitude', 'longitude'] },
       { model: User, as: 'requester', attributes: ['name', 'email'] }
     ]
-  });
-
-  const socketService = getSocketService();
-  socketService.emitToCamp(request.campId, 'request:updated', populatedRequest);
-  socketService.emitToAdmins('request:updated', populatedRequest);
-  socketService.emitToDispatchers('request:updated', populatedRequest);
-
-  socketService.emitToMatchingEngine('request:cancelled', {
-    campId: request.campId,
-    category: request.category,
-    itemName: request.itemName
   });
 
   res.json({

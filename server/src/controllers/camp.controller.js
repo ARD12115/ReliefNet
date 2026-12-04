@@ -7,25 +7,20 @@ import User from '../models/User.js';
 import '../models/associations.js';
 import { catchAsync } from '../middleware/error.middleware.js';
 import { AppError } from '../middleware/error.middleware.js';
-import { getSocketService } from '../services/socket.service.js';
 
 export const createCamp = catchAsync(async (req, res) => {
   const { name, location, capacity, contactPerson, contactPhone, contactEmail, address } = req.body;
 
   const camp = await Camp.create({
     name,
-    latitude: location?.lat,
-    longitude: location?.lng,
-    address,
+    location,
     capacity,
     contactPerson,
     contactPhone,
     contactEmail,
-    managedBy: req.userId
+    address,
+    createdBy: req.userId
   });
-
-  const socketService = getSocketService();
-  socketService.emitToAdmins('camp:created', camp);
 
   res.status(201).json({
     success: true,
@@ -58,7 +53,7 @@ export const getCamps = catchAsync(async (req, res) => {
   const skip = (page - 1) * limit;
   const camps = await Camp.findAll({
       where: finalWhere,
-      include: [{ model: User, as: 'manager', attributes: ['name', 'email'] }],
+      include: [{ model: User, as: 'manager', attributes: ['name', 'email'], required: false }],
       offset: skip,
       limit: parseInt(limit),
       order: [['createdAt', 'DESC']]
@@ -82,7 +77,7 @@ export const getCamps = catchAsync(async (req, res) => {
 
 export const getCamp = catchAsync(async (req, res) => {
   const camp = await Camp.findByPk(req.params.id, {
-    include: [{ model: User, as: 'manager', attributes: ['name', 'email', 'phone'] }]
+    include: [{ model: User, as: 'manager', attributes: ['name', 'email', 'phone'], required: false }],
   });
 
   if (!camp) {
@@ -126,10 +121,6 @@ export const updateCamp = catchAsync(async (req, res) => {
     throw new AppError('Camp not found', 404);
   }
 
-  const socketService = getSocketService();
-  socketService.emitToCamp(camp.id, 'camp:updated', camp);
-  socketService.emitToAdmins('camp:updated', camp);
-
   res.json({
     success: true,
     message: 'Camp updated successfully',
@@ -143,9 +134,6 @@ export const deleteCamp = catchAsync(async (req, res) => {
   if (!deletedCount) {
     throw new AppError('Camp not found', 404);
   }
-
-  const socketService = getSocketService();
-  socketService.emitToAdmins('camp:deleted', { id: req.params.id });
 
   res.json({
     success: true,

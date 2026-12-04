@@ -5,7 +5,6 @@ import User from '../models/User.js';
 import '../models/associations.js';
 import { catchAsync } from '../middleware/error.middleware.js';
 import { AppError } from '../middleware/error.middleware.js';
-import { getSocketService } from '../services/socket.service.js';
 
 export const createInventoryItem = catchAsync(async (req, res) => {
   const { campId, category, itemName, quantity, unit, minimumThreshold, expiryDate, batchNumber, notes } = req.body;
@@ -36,11 +35,6 @@ export const createInventoryItem = catchAsync(async (req, res) => {
     notes,
     lastUpdatedBy: req.userId
   });
-
-  const socketService = getSocketService();
-  socketService.emitToCamp(campId, 'inventory:updated', item);
-  socketService.emitToAdmins('inventory:updated', item);
-  socketService.emitToMatchingEngine('inventory:changed', { campId, category, itemName });
 
   res.status(201).json({
     success: true,
@@ -163,18 +157,6 @@ export const updateInventoryItem = catchAsync(async (req, res) => {
     include: [{ model: Camp, as: 'camp', attributes: ['id', 'name'] }, { model: User, as: 'updater', attributes: ['name'] }]
   });
 
-  const socketService = getSocketService();
-  socketService.emitToCamp(item.campId, 'inventory:updated', updatedItem);
-  socketService.emitToAdmins('inventory:updated', updatedItem);
-
-  if (Math.abs(quantityChange) > 0) {
-    socketService.emitToMatchingEngine('inventory:changed', {
-      campId: item.campId,
-      category: item.category,
-      itemName: item.itemName
-    });
-  }
-
   res.json({
     success: true,
     message: 'Inventory item updated',
@@ -226,10 +208,6 @@ export const bulkUpdateInventory = catchAsync(async (req, res) => {
     }
   }
 
-  const socketService = getSocketService();
-  socketService.emitToCamp(campId, 'inventory:bulkUpdated', { results, errors, campId });
-  socketService.emitToAdmins('inventory:bulkUpdated', { results, errors, campId });
-
   res.json({
     success: true,
     message: `Bulk update complete: ${results.length} items processed, ${errors.length} errors`,
@@ -250,11 +228,6 @@ export const deleteInventoryItem = catchAsync(async (req, res) => {
   }
 
   await InventoryItem.destroy({ where: { id: req.params.id } });
-
-  const socketService = getSocketService();
-  socketService.emitToCamp(item.campId, 'inventory:deleted', { id: req.params.id });
-  socketService.emitToAdmins('inventory:deleted', { id: req.params.id });
-  socketService.emitToMatchingEngine('inventory:changed', { campId: item.campId });
 
   res.json({
     success: true,
