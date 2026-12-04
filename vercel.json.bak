@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "builds": [
+    { "src": "client", "use": "@vercel/static-build", "config": { "distDir": "dist" } },
+    { "src": "server/*.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/server" },
+    { "src": "/socket.io/(.*)", "dest": "/api/server" },
+    { "src": "/(.*)", "dest": "/client/dist/index.html" }
+  ]
+}

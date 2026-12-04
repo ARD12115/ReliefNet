@@ -3,11 +3,11 @@
   "version": 2,
   "builds": [
     { "src": "client", "use": "@vercel/static-build", "config": { "distDir": "dist" } },
-    { "src": "api/*.js", "use": "@vercel/node" }
+    { "src": "server/src/server.js", "use": "@vercel/node" }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "/api/server" },
-    { "src": "/socket.io/(.*)", "dest": "/api/server" },
+    { "src": "/api/(.*)", "dest": "/server/src/server.js" },
+    { "src": "/socket.io/(.*)", "dest": "/server/src/server.js" },
     { "src": "/(.*)", "dest": "/client/dist/index.html" }
   ]
 }
