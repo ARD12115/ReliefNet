@@ -25,7 +25,7 @@ const createApp = async () => {
   const { apiRateLimiter } = await initializeRateLimiters();
   
   const app = express();
-  app.set('trust proxy', true);
+  app.set('trust proxy', false);
 
   // Security middleware with enhanced headers
   app.use(helmet({
@@ -63,35 +63,46 @@ const createApp = async () => {
     frameguard: { action: 'deny' }
   }));
 
-  // Strict CORS with origin whitelist
-  const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,http://localhost:3000,https://reliefnet-lake.vercel.app').split(',').map(o => o.trim());
+  const parseOrigin = (value) => {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    try {
+      return new URL(value.trim()).origin;
+    } catch {
+      return null;
+    }
+  };
+  const originFromHost = (value) => {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    const host = value.trim().replace(/^https?:\/\//i, '');
+    return parseOrigin(`https://${host}`);
+  };
+  const developmentOrigins = process.env.NODE_ENV === 'production'
+    ? []
+    : ['http://localhost:5173', 'http://localhost:3000'];
+  const allowedOrigins = new Set([
+    ...(process.env.ALLOWED_ORIGINS || '').split(',').map(parseOrigin),
+    parseOrigin(process.env.CLIENT_URL),
+    originFromHost(process.env.VERCEL_URL),
+    originFromHost(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+    'https://reliefnet-lake.vercel.app',
+    ...developmentOrigins,
+  ].filter(Boolean));
+  const isAllowedOrigin = (origin) => !origin || allowedOrigins.has(parseOrigin(origin));
+
+  // Reject untrusted browser origins without turning them into server errors.
   app.use(cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (mobile apps, curl, etc.)
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error('Not allowed by CORS'));
-    },
+    origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Idempotency-Key'],
     exposedHeaders: ['Content-Length', 'X-Request-Id'],
     maxAge: 86400 // 24 hours
-  }))
+  }));
 
   // CSRF protection: reject state-changing requests from untrusted origins
   app.use((req, res, next) => {
     const mutatingMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
-    if (mutatingMethods.includes(req.method)) {
-      const origin = req.headers.origin;
-      const referer = req.headers.referer;
-      const allowed = allowedOrigins.includes(origin || '');
-      // Allow same-origin requests (no Origin header) and whitelisted origins
-      if (!origin || allowed) {
-        return next();
-      }
+    if (mutatingMethods.includes(req.method) && !isAllowedOrigin(req.headers.origin)) {
       return res.status(403).json({
         success: false,
         message: 'CSRF: origin not allowed',
