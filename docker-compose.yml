@@ -93,6 +93,8 @@ services:
     environment:
       - VITE_API_URL=http://localhost:4000
       - VITE_SOCKET_URL=http://localhost:4000
+      - VITE_SUPABASE_URL=https://hqdiqjswknukqyghtgsa.supabase.co
+      - VITE_SUPABASE_ANON_KEY=sb_publishable_H3CT
     depends_on:
       - backend
     volumes:
