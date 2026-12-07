@@ -475,6 +475,7 @@ export const createManualTransfer = catchAsync(async (req, res) => {
     routeDistanceKm: route.distanceKm,
     routeDurationMinutes: route.durationMinutes,
     routeGeometry: route.geometry,
+    routingSource: route.fallback ? 'haversine' : 'osrm',
     priority: priority || 'medium',
     notes,
     createdBy: req.userId

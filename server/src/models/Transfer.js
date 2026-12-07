@@ -52,6 +52,10 @@ const Transfer = sequelize.define('Transfer', {
   routeGeometry: {
     type: DataTypes.JSONB,
   },
+  routingSource: {
+    type: DataTypes.ENUM(['osrm', 'haversine']),
+    defaultValue: 'haversine',
+  },
   status: {
     type: DataTypes.ENUM(STATUSES),
     defaultValue: 'proposed',

@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import User from '../models/User.js';
 import Camp from '../models/Camp.js';
@@ -9,9 +10,10 @@ import { AppError } from '../middleware/error.middleware.js';
 
 const generateTempPassword = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+  const bytes = randomBytes(16);
   let password = '';
   for (let i = 0; i < 16; i++) {
-    password += chars.charAt(Math.floor(Math.random() * chars.length));
+    password += chars[bytes[i] % chars.length];
   }
   return password;
 };

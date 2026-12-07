@@ -41,7 +41,7 @@ const setRefreshTokenCookie = (res, token) => {
 
 const revokeAllUserTokens = async (userId) => {
   await User.update(
-    { refreshToken: null, tokenVersion: sequelize.literal('tokenVersion + 1') },
+    { refreshToken: null, tokenVersion: sequelize.literal('"tokenVersion" + 1') },
     { where: { id: userId } }
   );
 };

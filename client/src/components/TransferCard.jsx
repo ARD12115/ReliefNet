@@ -68,6 +68,9 @@ const TransferCard = ({
                   {transfer.requestId.urgency}
                 </span>
               )}
+              {transfer.routingSource === 'haversine' || !transfer.routeGeometry && (
+                <span className={`badge badge-warning`}>Estimated</span>
+              )}
             </div>
             
             <div className="mt-2 flex items-center gap-4 text-sm text-slate-600 flex-wrap">

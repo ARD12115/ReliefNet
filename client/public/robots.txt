@@ -1,0 +1,9 @@
+# ReliefNet robots.txt
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /admin
+Disallow: /coordinator
+Disallow: /dispatcher
+Sitemap: https://reliefnet-lake.vercel.app/sitemap.xml

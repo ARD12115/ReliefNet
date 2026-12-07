@@ -35,7 +35,6 @@ const CoordinatorDashboard = () => {
   const [recentActivity, setRecentActivity] = useState([]);
 
   const campId = user?.campId;
-  const [availableCamps, setAvailableCamps] = useState([]);
   const [selectedCampId, setSelectedCampId] = useState('');
 
   useEffect(() => {
@@ -49,12 +48,9 @@ const CoordinatorDashboard = () => {
       fetchTransferStats(campId);
       fetchCampStats(campId);
     } else {
-      // Fetch available camps for coordinator to join
-      fetchCamps().then(() => {
-        setAvailableCamps(camps.filter(c => c.isActive));
-      });
+      fetchCamps();
     }
-  }, [campId, camps]);
+  }, [campId]);
 
   const joinCamp = async () => {
     if (!selectedCampId) return;

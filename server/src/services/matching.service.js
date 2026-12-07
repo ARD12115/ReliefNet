@@ -234,6 +234,7 @@ class MatchingService {
         routeDistanceKm: match.distanceKm,
         routeDurationMinutes: match.durationMinutes,
         routeGeometry: match.routeGeometry,
+        routingSource: match.route.fallback ? 'haversine' : 'osrm',
         priority: request.urgency,
         createdBy: request.requestedBy
       });
