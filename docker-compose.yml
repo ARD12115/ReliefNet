@@ -72,7 +72,6 @@ services:
       - JWT_REFRESH_SECRET=your-refresh-secret-change-in-production
       - PORT=4000
       - CLIENT_URL=http://localhost:5173
-      - SEED_ADMIN=true
       - REDIS_URL=redis://valkey:6379
     restart: unless-stopped
     depends_on:

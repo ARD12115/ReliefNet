@@ -1,7 +1,8 @@
 import React from 'react';
+import { Plus, FileText, XCircle } from 'lucide-react';
 import { formatDateTime, getUrgencyColor, getStatusColor, getCategoryIcon, formatNumber, getCategoryColor } from '../utils/helpers';
 
-const RequestTable = ({ requests, onView, onEdit, onCancel }) => {
+const RequestTable = ({ requests, onView, onEdit, onCancel, onAdd }) => {
   if (!requests || requests.length === 0) {
     return (
       <div className="p-8 text-center">
@@ -50,8 +51,8 @@ const RequestTable = ({ requests, onView, onEdit, onCancel }) => {
                   {request.category}
                 </span>
               </td>
-              <td className="font-medium text-slate-900 dark:text-slate-100">{formatNumber(request.quantityNeeded)} {request.unit}</td>
-              <td className="text-slate-600">{formatNumber(request.quantityFulfilled)} / {formatNumber(request.quantityNeeded)}</td>
+              <td className="font-medium text-slate-900 dark:text-slate-100 text-right">{formatNumber(request.quantityNeeded)} {request.unit}</td>
+              <td className="text-slate-600 text-right">{formatNumber(request.quantityFulfilled)} / {formatNumber(request.quantityNeeded)}</td>
               <td>
                 <span className={`badge ${getUrgencyColor(request.urgency)}`}>
                   {request.urgency}

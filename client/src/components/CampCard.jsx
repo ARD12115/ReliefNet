@@ -62,7 +62,7 @@ const CampCard = ({ camp, onClick, showActions = false, onEdit, onDelete }) => {
         )}
 
         {showActions && (
-          <div className="flex items-center gap-2 pt-3 border-t border-slate-200">
+          <div className="flex items-center justify-between gap-4 pt-3 border-t border-slate-200">
             {onEdit && (
               <button
                 onClick={(e) => { e.stopPropagation(); onEdit(camp); }}

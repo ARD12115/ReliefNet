@@ -174,11 +174,11 @@ body {
   }
 
   .page-title {
-    @apply text-xl font-bold text-ink-900 tracking-tight leading-snug;
+    @apply text-xl font-bold text-ink-900 tracking-tight leading-snug mt-6 mb-2;
   }
 
   .page-subtitle {
-    @apply text-ink-500 mt-1;
+    @apply text-ink-500 mt-1 mb-4;
   }
 
   .breadcrumb {
@@ -353,5 +353,13 @@ body {
   }
   .dark .empty-state-desc {
     color: #94a3b8;
+  }
+
+  /* Tone down brand colours in dark mode */
+  .dark .btn-primary {
+    background-color: #166534;
+  }
+  .dark .btn-primary:hover {
+    background-color: #14532d;
   }
 }

@@ -10,15 +10,15 @@ const Login = () => {
   const { login, isLoading } = useAuthStore();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
-    const [errors, setErrors] = useState({});
-    const mounted = useRef(true);
+const [errors, setErrors] = useState({});
+const mounted = useRef(true);
 
-    React.useEffect(() => {
-      mounted.current = true;
-      return () => { mounted.current = false; };
-    }, []);
+React.useEffect(() => {
+  mounted.current = true;
+  return () => { mounted.current = false; };
+}, []);
 
-    const from = location.state?.from?.pathname || '/';
+const from = location.state?.from?.pathname || '/';
 
   const validateForm = () => {
     const newErrors = {};

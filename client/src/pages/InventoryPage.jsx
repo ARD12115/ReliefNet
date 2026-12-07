@@ -61,12 +61,12 @@ const InventoryPage = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 px-4 sm:px-6 pt-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Inventory Management</h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Track and manage relief supplies</p>
+          <h1 className="page-title">Inventory Management</h1>
+          <p className="page-subtitle">Track and manage relief supplies</p>
         </div>
         <div className="flex gap-2">
           <button onClick={() => { setEditingItem(null); setShowForm(true); }} className="btn-primary">
@@ -213,9 +213,9 @@ const InventoryPage = () => {
                           {item.category}
                         </span>
                       </td>
-                      <td className="font-medium text-slate-900 dark:text-slate-100">{formatNumber(item.quantity)}</td>
-                      <td className="text-slate-600">{item.unit}</td>
-                      <td className="text-slate-600">{formatNumber(item.minimumThreshold)}</td>
+                      <td className="font-medium text-slate-900 dark:text-slate-100 text-right">{formatNumber(item.quantity)}</td>
+                      <td className="text-slate-600 text-right">{item.unit}</td>
+                      <td className="text-slate-600 text-right">{formatNumber(item.minimumThreshold)}</td>
                       <td>
                         {item.quantity === 0 ? (
                           <span className="badge badge-danger">Out of Stock</span>

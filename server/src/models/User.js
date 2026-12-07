@@ -10,7 +10,7 @@ const User = sequelize.define('User', {
   supabaseAuthId: {
     type: DataTypes.UUID,
     unique: true,
-    allowNull: true,
+    allowNull: false,
     comment: 'Links to Supabase auth.users.id',
   },
   name: {
