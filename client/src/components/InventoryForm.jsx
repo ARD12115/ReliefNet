@@ -65,11 +65,12 @@ const InventoryForm = ({ initialData, onClose, onSuccess }) => {
     { value: 'water', label: 'Water' },
     { value: 'medicine', label: 'Medicine' },
     { value: 'shelter', label: 'Shelter' },
-    { value: 'other', label: 'Other' }
+    { category: 'clothing', label: 'Clothing' },
+    { category: 'sanitation', label: 'Sanitation' }
   ];
 
   const units = [
-    'units', 'kg', 'liters'
+    'units', 'kg', 'liters', 'boxes', 'packs', 'bottles', 'rolls', 'meters'
   ];
 
   return (
@@ -79,10 +80,10 @@ const InventoryForm = ({ initialData, onClose, onSuccess }) => {
         <div className="relative bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-slate-200 sticky top-0 bg-white z-10">
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
               {isEditing ? 'Edit Inventory Item' : 'Add Inventory Item'}
             </h2>
-            <button onClick={onClose} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700">
+            <button onClick={onClose} className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700">
               <X className="w-5 h-5" />
             </button>
           </div>

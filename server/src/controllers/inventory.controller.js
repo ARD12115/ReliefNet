@@ -140,8 +140,6 @@ export const updateInventoryItem = catchAsync(async (req, res) => {
     throw new AppError('Access denied', 403);
   }
 
-  const previousQuantity = item.quantity;
-
   const updateData = { lastUpdatedBy: req.userId };
   if (quantity !== undefined) updateData.quantity = quantity;
   if (minimumThreshold !== undefined) updateData.minimumThreshold = minimumThreshold;

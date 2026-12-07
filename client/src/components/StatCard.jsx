@@ -4,7 +4,7 @@ const StatCard = ({ title, value, subtitle, Icon, color, trend }) => {
   const trendConfigs = {
     success: { text: 'text-primary-600', bg: 'bg-primary-50' },
     danger: { text: 'text-danger-600', bg: 'bg-danger-50' },
-    neutral: { text: 'text-ink-500', bg: 'bg-ink-50' },
+    neutral: { text: 'text-slate-500', bg: 'bg-slate-50' },
   };
   const trendStyle = trendConfigs[trend || 'neutral'];
 

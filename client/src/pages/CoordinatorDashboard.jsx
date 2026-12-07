@@ -104,8 +104,8 @@ const CoordinatorDashboard = () => {
       <div className="card">
         <div className="card-body text-center py-12">
           <MapPin className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-slate-900 mb-2">No Camp Assigned</h3>
-          <p className="text-slate-500 mb-4">Select a relief camp to join:</p>
+          <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2">No Camp Assigned</h3>
+          <p className="text-slate-500 dark:text-slate-400 mb-4">Select a relief camp to join:</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <select
               value={selectedCampId}
@@ -138,8 +138,8 @@ const CoordinatorDashboard = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Coordinator Dashboard</h1>
-          <p className="text-slate-500 mt-1">Manage inventory and requests for your camp</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Coordinator Dashboard</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">Manage inventory and requests for your camp</p>
         </div>
         <div className="flex gap-2">
           <Link to="/coordinator/inventory" className="btn-primary">
@@ -202,34 +202,34 @@ const CoordinatorDashboard = () => {
           {/* Camp Info */}
           <div className="card">
             <div className="card-header">
-              <h3 className="font-semibold text-slate-900">Camp Information</h3>
+              <h3 className="font-semibold text-slate-900 dark:text-slate-100">Camp Information</h3>
             </div>
             <div className="card-body space-y-3">
               {selectedCamp && (
                 <>
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-500">Status</span>
+                    <span className="text-slate-500 dark:text-slate-400">Status</span>
                     <span className={`badge ${selectedCamp.status === 'active' ? 'badge-success' : selectedCamp.status === 'full' ? 'badge-warning' : 'badge-slate'}`}>
                       {selectedCamp.status}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-500">Capacity</span>
+                    <span className="text-slate-500 dark:text-slate-400">Capacity</span>
                     <span className="font-medium">{selectedCamp.capacity || 'Not set'}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-slate-500">Current Population</span>
+                    <span className="text-slate-500 dark:text-slate-400">Current Population</span>
                     <span className="font-medium">{selectedCamp.currentPopulation || 'Not set'}</span>
                   </div>
                   {selectedCamp.contactPerson && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Contact</span>
+                      <span className="text-slate-500 dark:text-slate-400">Contact</span>
                       <span className="font-medium">{selectedCamp.contactPerson}</span>
                     </div>
                   )}
                   {selectedCamp.contactPhone && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Phone</span>
+                      <span className="text-slate-500 dark:text-slate-400">Phone</span>
                       <span className="font-medium">{selectedCamp.contactPhone}</span>
                     </div>
                   )}

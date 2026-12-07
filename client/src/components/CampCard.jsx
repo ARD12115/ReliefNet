@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Users, Package, AlertTriangle, CheckCircle, ExternalLink } from 'lucide-react';
+import { MapPin, Users, Package, Phone, Edit, Trash2 } from 'lucide-react';
 import { getStatusColor } from '../utils/helpers';
 
 const CampCard = ({ camp, onClick, showActions = false, onEdit, onDelete }) => {
@@ -19,9 +19,9 @@ const CampCard = ({ camp, onClick, showActions = false, onEdit, onDelete }) => {
               <MapPin className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900">{camp.name}</h3>
-              <p className="text-sm text-slate-500">
-                {camp.location?.address || `${camp.lat?.toFixed(4)}, ${camp.lng?.toFixed(4)}`}
+              <h3 className="font-semibold text-slate-900 dark:text-slate-100">{camp.name}</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {camp.address || `${camp.latitude?.toFixed(4)}, ${camp.longitude?.toFixed(4)}`}
               </p>
             </div>
           </div>
@@ -30,20 +30,20 @@ const CampCard = ({ camp, onClick, showActions = false, onEdit, onDelete }) => {
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 mb-4 p-3 rounded-lg bg-slate-50">
+        <div className="grid grid-cols-3 gap-4 mb-4 p-3 rounded-lg bg-slate-50 dark:bg-ink-800">
           <div className="text-center">
-            <p className="text-2xl font-bold text-slate-900">{camp.capacity || 0}</p>
-            <p className="text-xs text-slate-500">Capacity</p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{camp.capacity || 0}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Capacity</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-slate-900">{camp.currentPopulation || 0}</p>
-            <p className="text-xs text-slate-500">Population</p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{camp.currentPopulation || 0}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Population</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-slate-900">
+            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">
               {camp.capacity > 0 ? Math.round((camp.currentPopulation / camp.capacity) * 100) : 0}%
             </p>
-            <p className="text-xs text-slate-500">Occupancy</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Occupancy</p>
           </div>
         </div>
 
@@ -85,8 +85,5 @@ const CampCard = ({ camp, onClick, showActions = false, onEdit, onDelete }) => {
     </div>
   );
 };
-
-// Need to import icons
-import { Phone, Edit, Trash2 } from 'lucide-react';
 
 export default CampCard;

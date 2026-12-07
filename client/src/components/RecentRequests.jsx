@@ -23,7 +23,7 @@ const RecentRequests = ({ campId }) => {
     return (
       <div className="card">
         <div className="card-header">
-          <h3 className="font-semibold text-slate-900">Recent Requests</h3>
+          <h3 className="font-semibold text-slate-900 dark:text-slate-100">Recent Requests</h3>
         </div>
         <div className="card-body h-32 flex items-center justify-center">
           <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary-500 border-t-transparent" />
@@ -35,7 +35,7 @@ const RecentRequests = ({ campId }) => {
   return (
     <div className="card">
       <div className="card-header flex items-center justify-between">
-        <h3 className="font-semibold text-slate-900">Recent Requests</h3>
+        <h3 className="font-semibold text-slate-900 dark:text-slate-100">Recent Requests</h3>
         <Link to="/coordinator/requests" className="text-sm text-primary-600 hover:text-primary-700 font-medium">
           View All
         </Link>
@@ -44,7 +44,7 @@ const RecentRequests = ({ campId }) => {
         {openRequests.length === 0 ? (
           <div className="p-6 text-center">
             <FileText className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <p className="text-slate-500">No active requests</p>
+            <p className="text-slate-500 dark:text-slate-400">No active requests</p>
             <Link to="/coordinator/requests" className="btn-primary mt-4 inline-flex">
               Create Request
             </Link>
@@ -61,8 +61,8 @@ const RecentRequests = ({ campId }) => {
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-slate-900 truncate">{request.itemName}</p>
-                  <p className="text-sm text-slate-500 truncate">
+                  <p className="font-medium text-slate-900 dark:text-slate-100 truncate">{request.itemName}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 truncate">
                     {request.quantityNeeded} {request.unit} • {request.category}
                   </p>
                 </div>

@@ -37,12 +37,12 @@ const CampMarker = ({ camp, onClick, isSelected }) => {
       </div>
       <Popup>
         <div className="p-2 min-w-[200px]">
-          <h3 className="font-semibold text-slate-900">{camp.name}</h3>
-          <p className="text-sm text-slate-500">{camp.location?.address || `${camp.lat.toFixed(4)}, ${camp.lng.toFixed(4)}`}</p>
+          <h3 className="font-semibold text-slate-900 dark:text-slate-100">{camp.name}</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{camp.location?.address || `${camp.lat.toFixed(4)}, ${camp.lng.toFixed(4)}`}</p>
           <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-            <div><span className="text-slate-500">Capacity:</span> <span className="font-medium">{camp.capacity}</span></div>
-            <div><span className="text-slate-500">Population:</span> <span className="font-medium">{camp.currentPopulation}</span></div>
-            <div><span className="text-slate-500">Status:</span> <span className={`badge ${getStatusColor(camp.status)}`}>{camp.status}</span></div>
+            <div><span className="text-slate-500 dark:text-slate-400">Capacity:</span> <span className="font-medium">{camp.capacity}</span></div>
+            <div><span className="text-slate-500 dark:text-slate-400">Population:</span> <span className="font-medium">{camp.currentPopulation}</span></div>
+            <div><span className="text-slate-500 dark:text-slate-400">Status:</span> <span className={`badge ${getStatusColor(camp.status)}`}>{camp.status}</span></div>
           </div>
         </div>
       </Popup>
@@ -51,8 +51,8 @@ const CampMarker = ({ camp, onClick, isSelected }) => {
 };
 
 const TransferLine = ({ transfer, camps }) => {
-  const fromCamp = camps.find(c => c.id === transfer.fromCampId || c.id === transfer.fromCampId);
-  const toCamp = camps.find(c => c.id === transfer.toCampId || c.id === transfer.toCampId);
+  const fromCamp = camps.find(c => c.id === transfer.fromCampId);
+  const toCamp = camps.find(c => c.id === transfer.toCampId);
   
   if (!fromCamp || !toCamp) return null;
   
@@ -87,15 +87,15 @@ const TransferLine = ({ transfer, camps }) => {
         <div className="p-2 min-w-[220px]">
           <div className="flex items-center gap-2 mb-2">
             <Truck className="w-5 h-5" style={{ color: getColor() }} />
-            <h4 className="font-semibold text-slate-900">Transfer</h4>
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100">Transfer</h4>
           </div>
           <p className="text-sm text-slate-600">
             {transfer.itemName} • {transfer.quantity} {transfer.unit}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {fromCamp.name} → {toCamp.name}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {transfer.routeDistanceKm} km • {transfer.routeDurationMinutes} min
           </p>
           <span className={`badge ${getPriorityColor(transfer.priority)} mt-1 inline-block`}>
@@ -137,7 +137,7 @@ const MapView = ({
   return (
     <div className="card" style={{ height }}>
       <div className="card-header flex items-center justify-between">
-        <h3 className="font-semibold text-slate-900">Map View</h3>
+        <h3 className="font-semibold text-slate-900 dark:text-slate-100">Map View</h3>
         <div className="flex items-center gap-2">
           <label className="flex items-center gap-1 text-sm text-slate-600">
             <input
@@ -194,7 +194,7 @@ const MapView = ({
           
           {/* Request markers */}
           {showRequests && openRequests.map(request => {
-            const camp = camps.find(c => c.id === request.campId || c.id === request.campId);
+            const camp = camps.find(c => c.id === request.campId);
             if (!camp) return null;
             
             return (
@@ -212,12 +212,12 @@ const MapView = ({
                   <div className="p-2 min-w-[200px]">
                     <div className="flex items-center gap-2 mb-2">
                       <AlertTriangle className="w-5 h-5 text-danger-600" />
-                      <h4 className="font-semibold text-slate-900">Urgent Need</h4>
+                      <h4 className="font-semibold text-slate-900 dark:text-slate-100">Urgent Need</h4>
                     </div>
                     <p className="text-sm text-slate-600">
                       {request.itemName} • {request.quantityNeeded} {request.unit}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Category: {request.category}
                     </p>
                     <span className={`badge ${getUrgencyColor(request.urgency)} mt-1 inline-block`}>

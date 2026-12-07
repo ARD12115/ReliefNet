@@ -18,9 +18,9 @@ const StatCard = ({ title, value, subtitle, icon, color, trend }) => (
     <div className="card-body">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-slate-500">{title}</p>
-          <p className="text-3xl font-bold text-slate-900 mt-1">{value}</p>
-          <p className="text-sm text-slate-500 mt-1">{subtitle}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{title}</p>
+          <p className="text-3xl font-bold text-slate-900 dark:text-slate-100 mt-1">{value}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{subtitle}</p>
         </div>
         <div className={`p-3 rounded-xl ${color}`}>
           <icon className="w-6 h-6" />
@@ -31,7 +31,7 @@ const StatCard = ({ title, value, subtitle, icon, color, trend }) => (
           <span className={`text-xs font-medium ${trend.positive ? 'text-green-600' : 'text-danger-600'}`}>
             {trend.positive ? '↑' : '↓'} {trend.value}%
           </span>
-          <span className="text-xs text-slate-500">vs last period</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">vs last period</span>
         </div>
       )}
     </div>
@@ -40,7 +40,7 @@ const StatCard = ({ title, value, subtitle, icon, color, trend }) => (
 
 const PeriodSelector = ({ period, onChange, onRefresh }) => (
   <div className="flex items-center gap-2">
-    <span className="text-sm text-slate-500">Period:</span>
+    <span className="text-sm text-slate-500 dark:text-slate-400">Period:</span>
     <select value={period} onChange={(e) => onChange(e.target.value)} className="input w-auto">
       <option value="7d">Last 7 days</option>
       <option value="30d">Last 30 days</option>
@@ -94,8 +94,8 @@ const AnalyticsPage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Analytics</h1>
-          <p className="text-slate-500 mt-1">System-wide insights and performance metrics</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Analytics</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">System-wide insights and performance metrics</p>
         </div>
         <PeriodSelector period={period} onChange={setPeriod} onRefresh={() => fetchAll(period)} />
       </div>
@@ -193,7 +193,7 @@ const AnalyticsPage = () => {
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-primary-500 text-primary-600 bg-primary-50'
-                    : 'border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                    : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 <tab.icon className="w-4 h-4" />
@@ -209,7 +209,7 @@ const AnalyticsPage = () => {
             <div className="space-y-6">
               <div className="card">
                 <div className="card-header">
-                  <h3 className="font-semibold text-slate-900">Requests Trend</h3>
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-100">Requests Trend</h3>
                 </div>
                 <div className="card-body h-80">
                   <ResponsiveContainer width="100%" height="100%">
@@ -257,7 +257,7 @@ const AnalyticsPage = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="card">
                 <div className="card-header">
-                  <h3 className="font-semibold text-slate-900">Inventory by Category</h3>
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-100">Inventory by Category</h3>
                 </div>
                 <div className="card-body h-80">
                   <ResponsiveContainer width="100%" height="100%">
@@ -288,7 +288,7 @@ const AnalyticsPage = () => {
 
               <div className="card">
                 <div className="card-header">
-                  <h3 className="font-semibold text-slate-900">Inventory by Camp</h3>
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-100">Inventory by Camp</h3>
                 </div>
                 <div className="card-body">
                   {inventoryDistribution.byCamp.length > 0 ? (
@@ -309,12 +309,12 @@ const AnalyticsPage = () => {
                               }}
                             />
                           </div>
-                          <span className="text-sm text-slate-500 w-20 text-right">{camp.totalQuantity}</span>
+                          <span className="text-sm text-slate-500 dark:text-slate-400 w-20 text-right">{camp.totalQuantity}</span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-slate-500 text-center py-8">No camp inventory data</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-center py-8">No camp inventory data</p>
                   )}
                 </div>
               </div>
@@ -326,7 +326,7 @@ const AnalyticsPage = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="card">
                 <div className="card-header">
-                  <h3 className="font-semibold text-slate-900">Transfers by Status</h3>
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-100">Transfers by Status</h3>
                 </div>
                 <div className="card-body h-80">
                   {transferPerformance.byStatus.length > 0 ? (
@@ -354,14 +354,14 @@ const AnalyticsPage = () => {
                       </PieChart>
                     </ResponsiveContainer>
                   ) : (
-                    <p className="text-slate-500 text-center py-8">No transfer data</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-center py-8">No transfer data</p>
                   )}
                 </div>
               </div>
 
               <div className="card">
                 <div className="card-header">
-                  <h3 className="font-semibold text-slate-900">Transfers by Priority</h3>
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-100">Transfers by Priority</h3>
                 </div>
                 <div className="card-body h-80">
                   {transferPerformance.byPriority.length > 0 ? (
@@ -378,15 +378,15 @@ const AnalyticsPage = () => {
                       </BarChart>
                     </ResponsiveContainer>
                   ) : (
-                    <p className="text-slate-500 text-center py-8">No priority data</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-center py-8">No priority data</p>
                   )}
                 </div>
               </div>
 
               <div className="card lg:col-span-2">
                 <div className="card-header flex items-center justify-between">
-                  <h3 className="font-semibold text-slate-900">Top Transfer Routes</h3>
-                  <div className="text-sm text-slate-500">
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-100">Top Transfer Routes</h3>
+                  <div className="text-sm text-slate-500 dark:text-slate-400">
                     Avg Delivery: {transferPerformance.avgDeliveryHours || 0}h
                   </div>
                 </div>
@@ -408,12 +408,12 @@ const AnalyticsPage = () => {
                               <td>
                                 <div className="flex items-center gap-2">
                                   <span className="text-slate-400">→</span>
-                                  <span className="font-medium text-slate-900">{route.fromCamp}</span>
+                                  <span className="font-medium text-slate-900 dark:text-slate-100">{route.fromCamp}</span>
                                   <span className="text-slate-400">→</span>
-                                  <span className="font-medium text-slate-900">{route.toCamp}</span>
+                                  <span className="font-medium text-slate-900 dark:text-slate-100">{route.toCamp}</span>
                                 </div>
                               </td>
-                              <td className="font-medium text-slate-900">{route.total}</td>
+                              <td className="font-medium text-slate-900 dark:text-slate-100">{route.total}</td>
                               <td className="text-slate-600">{route.delivered}</td>
                               <td>
                                 <span className={`badge ${route.successRate >= 80 ? 'badge-success' : route.successRate >= 50 ? 'badge-warning' : 'badge-danger'}`}>
@@ -426,7 +426,7 @@ const AnalyticsPage = () => {
                       </table>
                     </div>
                   ) : (
-                    <p className="text-slate-500 text-center py-8">No route data</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-center py-8">No route data</p>
                   )}
                 </div>
               </div>
@@ -437,7 +437,7 @@ const AnalyticsPage = () => {
           {activeTab === 'camps' && campPerformance.length > 0 && (
             <div className="card">
               <div className="card-header">
-                <h3 className="font-semibold text-slate-900">Camp Performance Comparison</h3>
+                <h3 className="font-semibold text-slate-900 dark:text-slate-100">Camp Performance Comparison</h3>
               </div>
               <div className="card-body">
                 <div className="table-container">
@@ -457,7 +457,7 @@ const AnalyticsPage = () => {
                     <tbody>
                       {campPerformance.map(camp => (
                         <tr key={camp.id}>
-                          <td className="font-medium text-slate-900">{camp.name}</td>
+                          <td className="font-medium text-slate-900 dark:text-slate-100">{camp.name}</td>
                           <td>
                             <span className={`badge capitalize ${{
                               active: 'badge-success',
@@ -480,7 +480,7 @@ const AnalyticsPage = () => {
                                   }}
                                 />
                               </div>
-                              <span className="text-sm text-slate-500 w-16">{camp.utilization}%</span>
+                              <span className="text-sm text-slate-500 dark:text-slate-400 w-16">{camp.utilization}%</span>
                             </div>
                           </td>
                           <td className="text-slate-600">{camp.requests.total}</td>

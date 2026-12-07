@@ -11,7 +11,7 @@ import {
   Navigation,
   MoreVertical
 } from 'lucide-react';
-import { formatDateTime, getStatusColor, getPriorityColor, getCategoryIcon } from '../utils/helpers';
+import { formatDateTime, getStatusColor, getPriorityColor, getUrgencyColor } from '../utils/helpers';
 
 const TransferCard = ({ 
   transfer, 
@@ -71,7 +71,7 @@ const TransferCard = ({
             </div>
             
             <div className="mt-2 flex items-center gap-4 text-sm text-slate-600 flex-wrap">
-              <span className="font-medium text-slate-900">{transfer.itemName}</span>
+              <span className="font-medium text-slate-900 dark:text-slate-100">{transfer.itemName}</span>
               <span>{transfer.quantity} {transfer.unit}</span>
               <span className="flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5" />
@@ -79,7 +79,7 @@ const TransferCard = ({
               </span>
             </div>
             
-            <div className="mt-2 flex items-center gap-4 text-sm text-slate-500 flex-wrap">
+            <div className="mt-2 flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400 flex-wrap">
               <span className="flex items-center gap-1">
                 <Navigation className="w-3.5 h-3.5" />
                 {transfer.fromCampId?.name} → {transfer.toCampId?.name}
@@ -96,7 +96,7 @@ const TransferCard = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowActions(!showActions)}
-              className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+              className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700"
             >
               <MoreVertical className="w-5 h-5" />
             </button>
@@ -149,7 +149,7 @@ const TransferCard = ({
             )}
             
             {!canAssign && !canUpdateStatus && (
-              <p className="text-sm text-slate-500">No actions available for this status</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">No actions available for this status</p>
             )}
           </div>
         </div>
@@ -157,7 +157,5 @@ const TransferCard = ({
     </div>
   );
 };
-
-import { getUrgencyColor } from '../utils/helpers';
 
 export default TransferCard;

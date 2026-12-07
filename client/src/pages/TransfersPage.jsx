@@ -33,14 +33,21 @@ const TransfersPage = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [assigningTransferId, setAssigningTransferId] = useState(null);
-  const [dispatchers] = useState([
-    { _id: '1', name: 'John Dispatcher', email: 'john@reliefnet.org' },
-    { _id: '2', name: 'Jane Logistics', email: 'jane@reliefnet.org' }
-  ]);
+  const [dispatchers, setDispatchers] = useState([]);
 
   useEffect(() => {
     fetchTransfers({ limit: 100 });
+    fetchDispatchers();
   }, [fetchTransfers]);
+
+  const fetchDispatchers = async () => {
+    try {
+      const response = await api.get('/auth/dispatchers');
+      setDispatchers(response.data.data.dispatchers || []);
+    } catch (error) {
+      console.error('Failed to fetch dispatchers:', error);
+    }
+  };
 
   const filteredTransfers = transfers.filter(t => {
     if (search && !t.fromCampId?.name?.toLowerCase().includes(search.toLowerCase()) &&
@@ -98,8 +105,8 @@ const TransfersPage = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Transfers</h1>
-          <p className="text-slate-500 mt-1">Track and manage relief transfers</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Transfers</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">Track and manage relief transfers</p>
         </div>
         <Link to="/coordinator/transfers/new" className="btn-primary">
           <Plus className="w-4 h-4" /> Manual Transfer
@@ -155,13 +162,13 @@ const TransfersPage = () => {
           {isLoading ? (
             <div className="p-8 text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary-500 border-t-transparent mx-auto mb-2" />
-              <p className="text-slate-500">Loading...</p>
+              <p className="text-slate-500 dark:text-slate-400">Loading...</p>
             </div>
           ) : filteredTransfers.length === 0 ? (
             <div className="p-8 text-center">
               <Truck className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-lg font-medium text-slate-900 mb-1">No transfers found</h3>
-              <p className="text-slate-500">Try adjusting your filters</p>
+              <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100 mb-1">No transfers found</h3>
+              <p className="text-slate-500 dark:text-slate-400">Try adjusting your filters</p>
             </div>
           ) : (
             <div className="divide-y divide-slate-200">

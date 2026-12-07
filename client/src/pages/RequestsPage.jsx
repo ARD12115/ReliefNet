@@ -74,8 +74,8 @@ const RequestsPage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Requests</h1>
-          <p className="text-slate-500 mt-1">Manage supply requests and needs</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Requests</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">Manage supply requests and needs</p>
         </div>
         <button onClick={() => { setEditingRequest(null); setShowForm(true); }} className="btn-primary">
           <Plus className="w-4 h-4" /> New Request
@@ -126,13 +126,13 @@ const RequestsPage = () => {
           {isLoading ? (
             <div className="p-8 text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary-500 border-t-transparent mx-auto mb-2" />
-              <p className="text-slate-500">Loading requests...</p>
+              <p className="text-slate-500 dark:text-slate-400">Loading requests...</p>
             </div>
           ) : filteredRequests.length === 0 ? (
             <div className="p-8 text-center">
               <AlertTriangle className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-lg font-medium text-slate-900 mb-1">No requests found</h3>
-              <p className="text-slate-500">Try adjusting your filters or create a new request</p>
+              <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100 mb-1">No requests found</h3>
+              <p className="text-slate-500 dark:text-slate-400">Try adjusting your filters or create a new request</p>
             </div>
           ) : (
             <div className="table-container">
@@ -156,7 +156,7 @@ const RequestsPage = () => {
                       <td>
                         <div className="flex items-center gap-2">
                           <span className="text-xl">{getCategoryIcon(request.category)}</span>
-                          <span className="font-medium text-slate-900">{request.itemName}</span>
+                          <span className="font-medium text-slate-900 dark:text-slate-100">{request.itemName}</span>
                         </div>
                       </td>
                       <td className="text-slate-600">{request.camp?.name || 'N/A'}</td>
@@ -165,7 +165,7 @@ const RequestsPage = () => {
                           {request.category}
                         </span>
                       </td>
-                      <td className="font-medium text-slate-900">{formatNumber(request.quantityNeeded)} {request.unit}</td>
+                      <td className="font-medium text-slate-900 dark:text-slate-100">{formatNumber(request.quantityNeeded)} {request.unit}</td>
                       <td className="text-slate-600">{formatNumber(request.quantityFulfilled)} / {formatNumber(request.quantityNeeded)}</td>
                       <td>
                         <span className={`badge ${getUrgencyColor(request.urgency)}`}>
@@ -182,7 +182,7 @@ const RequestsPage = () => {
                         <div className="flex items-center gap-1">
                           <Link
                             to={`/coordinator/requests/${request.id}`}
-                            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                            className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                             title="View"
                           >
                             <Eye className="w-4 h-4" />
@@ -190,7 +190,7 @@ const RequestsPage = () => {
                           {['open', 'partial', 'matched'].includes(request.status) && (
                             <button
                               onClick={() => handleCancel(request.id)}
-                              className="p-2 rounded-lg text-slate-500 hover:bg-danger-50 hover:text-danger-600"
+                              className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-danger-50 hover:text-danger-600"
                               title="Cancel"
                             >
                               <XCircle className="w-4 h-4" />

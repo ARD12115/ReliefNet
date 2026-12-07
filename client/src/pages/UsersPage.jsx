@@ -22,6 +22,7 @@ import {
 import { useUserStore } from '../store/userStore';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
+import api from '../services/api';
 
 const UserDetailModal = ({ user, onClose, onEdit, onDeactivate, onActivate }) => {
   if (!user) return null;
@@ -36,8 +37,8 @@ const UserDetailModal = ({ user, onClose, onEdit, onDeactivate, onActivate }) =>
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-white rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="card-header flex items-center justify-between sticky top-0 z-10">
-          <h3 className="font-semibold text-slate-900">User Details</h3>
-          <button onClick={onClose} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700">
+          <h3 className="font-semibold text-slate-900 dark:text-slate-100">User Details</h3>
+          <button onClick={onClose} className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -49,36 +50,36 @@ const UserDetailModal = ({ user, onClose, onEdit, onDeactivate, onActivate }) =>
               </span>
             </div>
             <div>
-              <p className="text-xl font-bold text-slate-900">{user.name}</p>
-              <p className="text-slate-500">{user.email}</p>
+              <p className="text-xl font-bold text-slate-900 dark:text-slate-100">{user.name}</p>
+              <p className="text-slate-500 dark:text-slate-400">{user.email}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase">Role</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Role</p>
               <span className={`badge capitalize ${roleColors[user.role] || 'badge-ink'}`}>
                 {user.role}
               </span>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase">Status</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Status</p>
               <span className={`badge ${user.isActive ? 'badge-success' : 'badge-danger'}`}>
                 {user.isActive ? 'Active' : 'Inactive'}
               </span>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase">Camp</p>
-              <p className="text-slate-900 font-medium">{user.camp?.name || 'Unassigned'}</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Camp</p>
+              <p className="text-slate-900 dark:text-slate-100 font-medium">{user.camp?.name || 'Unassigned'}</p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase">Phone</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Phone</p>
               <p className="text-slate-700">{user.phone || 'Not provided'}</p>
             </div>
           </div>
 
           <div className="border-t border-slate-200 pt-4">
-            <p className="text-xs font-semibold text-slate-500 uppercase">Account</p>
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Account</p>
             <div className="space-y-1 text-sm text-slate-700 mt-2">
               <p><span className="font-medium">Created:</span> {new Date(user.createdAt).toLocaleDateString()}</p>
               <p><span className="font-medium">Last Login:</span> {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString() : 'Never'}</p>
@@ -117,18 +118,17 @@ const EditUserModal = ({ user, onClose, onSave }) => {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    // Fetch camps for dropdown
-    const fetchCamps = async () => {
-      try {
-        const response = await fetch('/api/camps?limit=100');
-        const data = await response.json();
-        if (data.success) setCamps(data.data.camps);
-      } catch (err) {
-        console.error('Failed to fetch camps:', err);
-      }
-    };
-    fetchCamps();
+    fetchCampsForDropdown();
   }, []);
+
+  const fetchCampsForDropdown = async () => {
+    try {
+      const response = await api.get('/camps?limit=100');
+      setCamps(response.data.data.camps || []);
+    } catch (err) {
+      console.error('Failed to fetch camps:', err);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -154,8 +154,8 @@ const EditUserModal = ({ user, onClose, onSave }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-white rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="card-header flex items-center justify-between sticky top-0 z-10">
-          <h3 className="font-semibold text-slate-900">Edit User</h3>
-          <button onClick={onClose} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700">
+          <h3 className="font-semibold text-slate-900 dark:text-slate-100">Edit User</h3>
+          <button onClick={onClose} className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -245,11 +245,20 @@ const InviteUserModal = ({ onClose, onInvite }) => {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
 
-  const camps = [
-    { id: 'camp-1', name: 'North Relief Camp' },
-    { id: 'camp-2', name: 'South Relief Camp' },
-    { id: 'camp-3', name: 'East Relief Camp' },
-  ];
+  const [camps, setCamps] = useState([]);
+
+  useEffect(() => {
+    fetchCampsForDropdown();
+  }, []);
+
+  const fetchCampsForDropdown = async () => {
+    try {
+      const response = await api.get('/camps?limit=100');
+      setCamps(response.data.data.camps || []);
+    } catch (err) {
+      console.error('Failed to fetch camps:', err);
+    }
+  };
 
   const validateForm = () => {
     const newErrors = {};
@@ -290,7 +299,7 @@ const InviteUserModal = ({ onClose, onInvite }) => {
             <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
               <UserCheck className="w-8 h-8 text-green-600" />
             </div>
-            <h3 className="text-lg font-semibold text-slate-900">User Invited Successfully</h3>
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">User Invited Successfully</h3>
             <p className="text-slate-600 mt-2">Share the temporary password securely with the user.</p>
           </div>
           
@@ -316,8 +325,8 @@ const InviteUserModal = ({ onClose, onInvite }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="card-header flex items-center justify-between sticky top-0 z-10">
-          <h3 className="font-semibold text-slate-900">Invite New User</h3>
-          <button onClick={onClose} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700">
+          <h3 className="font-semibold text-slate-900 dark:text-slate-100">Invite New User</h3>
+          <button onClick={onClose} className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -463,8 +472,8 @@ const UsersPage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">User Management</h1>
-          <p className="text-slate-500 mt-1">Manage system users and their roles</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">User Management</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">Manage system users and their roles</p>
         </div>
               <div className="flex gap-2">
                 <button onClick={() => setShowInviteModal(true)} className="btn-primary">
@@ -560,8 +569,8 @@ const UsersPage = () => {
                             </span>
                           </div>
                           <div>
-                            <p className="font-medium text-slate-900">{user.name}</p>
-                            <p className="text-xs text-slate-500">{user.email}</p>
+                            <p className="font-medium text-slate-900 dark:text-slate-100">{user.name}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
                           </div>
                         </div>
                       </td>
@@ -587,14 +596,14 @@ const UsersPage = () => {
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => handleView(user)}
-                            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                            className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                             title="View"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleEdit(user)}
-                            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                            className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                             title="Edit"
                           >
                             <Edit className="w-4 h-4" />
@@ -610,19 +619,19 @@ const UsersPage = () => {
             {/* Pagination */}
             {pagination && pagination.pages > 1 && (
               <div className="card-footer flex items-center justify-between">
-                <p className="text-sm text-slate-500">Page {pagination.page} of {pagination.pages} ({pagination.total} total)</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Page {pagination.page} of {pagination.pages} ({pagination.total} total)</p>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                     disabled={pagination.page === 1}
-                    className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     onClick={() => setPage(p => Math.min(pagination.pages, p + 1))}
                     disabled={pagination.page === pagination.pages}
-                    className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>

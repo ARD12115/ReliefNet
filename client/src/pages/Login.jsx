@@ -43,7 +43,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-ink-800 px-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -52,12 +52,12 @@ const Login = () => {
               <Shield className="w-8 h-8 text-white" />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl font-bold text-slate-900">ReliefNet</h1>
-              <p className="text-sm text-slate-500">Aid, precisely delivered</p>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">ReliefNet</h1>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Aid, precisely delivered</p>
             </div>
           </div>
-          <h2 className="text-xl font-semibold text-slate-900">Sign in to your account</h2>
-          <p className="text-slate-500 mt-1">Enter your credentials to access the dashboard</p>
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Sign in to your account</h2>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">Enter your credentials to access the dashboard</p>
         </div>
 
         {/* Login Form */}
@@ -125,13 +125,13 @@ const Login = () => {
           </div>
 
           {/* Footer */}
-          <div className="card-footer justify-center text-sm text-slate-500">
+          <div className="card-footer justify-center text-sm text-slate-500 dark:text-slate-400">
             <p>Demo: admin@reliefnet.org / admin123 · dispatcher@reliefnet.org / dispatcher123 · coordinator@reliefnet.org / coordinator123</p>
           </div>
         </form>
 
         {/* Info */}
-        <div className="mt-6 text-center text-sm text-slate-500">
+        <div className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
           <p>Role-based dashboards:</p>
           <div className="flex justify-center gap-4 mt-2 text-xs">
             <span className="badge badge-danger">Admin</span>

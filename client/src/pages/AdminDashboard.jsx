@@ -157,8 +157,8 @@ const AdminDashboard = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Admin Overview</h1>
-          <p className="text-slate-500 mt-1">System-wide relief coordination dashboard</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Admin Overview</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">System-wide relief coordination dashboard</p>
         </div>
         <div className="flex gap-2">
           <Link to="/admin/camps/new" className="btn-primary">
@@ -174,9 +174,9 @@ const AdminDashboard = () => {
             <div className="card-body">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-sm text-slate-500">{card.title}</p>
-                  <p className="text-3xl font-bold text-slate-900 mt-1">{card.value}</p>
-                  <p className="text-sm text-slate-500 mt-1">{card.subtitle}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{card.title}</p>
+                  <p className="text-3xl font-bold text-slate-900 dark:text-slate-100 mt-1">{card.value}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{card.subtitle}</p>
                 </div>
                 <div className={`p-3 rounded-xl ${card.color}`}>
                   <card.icon className="w-6 h-6" />
@@ -192,7 +192,7 @@ const AdminDashboard = () => {
         {/* Requests Trend */}
         <div className="card">
           <div className="card-header">
-            <h3 className="font-semibold text-slate-900">Requests Trend (6 Months)</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100">Requests Trend (6 Months)</h3>
           </div>
           <div className="card-body h-64">
             {chartsData.requestsOverTime.length > 0 ? (
@@ -224,7 +224,7 @@ const AdminDashboard = () => {
                 </LineChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-slate-500">
+              <div className="h-full flex items-center justify-center text-slate-500 dark:text-slate-400">
                 No data available
               </div>
             )}
@@ -234,7 +234,7 @@ const AdminDashboard = () => {
         {/* Transfers by Status */}
         <div className="card">
           <div className="card-header">
-            <h3 className="font-semibold text-slate-900">Transfers by Status</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100">Transfers by Status</h3>
           </div>
           <div className="card-body h-64">
             {chartsData.transfersByStatus.length > 0 ? (
@@ -263,7 +263,7 @@ const AdminDashboard = () => {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-slate-500">
+              <div className="h-full flex items-center justify-center text-slate-500 dark:text-slate-400">
                 No transfers yet
               </div>
             )}
@@ -276,7 +276,7 @@ const AdminDashboard = () => {
         {/* Inventory by Category */}
         <div className="card">
           <div className="card-header">
-            <h3 className="font-semibold text-slate-900">Inventory by Category</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100">Inventory by Category</h3>
           </div>
           <div className="card-body">
             {chartsData.inventoryByCategory.length > 0 ? (
@@ -297,12 +297,12 @@ const AdminDashboard = () => {
                         }}
                       />
                     </div>
-                    <span className="text-sm text-slate-500 w-20 text-right">{cat.quantity}</span>
+                    <span className="text-sm text-slate-500 dark:text-slate-400 w-20 text-right">{cat.quantity}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-slate-500 text-center py-4">No inventory data</p>
+              <p className="text-slate-500 dark:text-slate-400 text-center py-4">No inventory data</p>
             )}
           </div>
         </div>
@@ -310,7 +310,7 @@ const AdminDashboard = () => {
         {/* Quick Navigation */}
         <div className="card">
           <div className="card-header">
-            <h3 className="font-semibold text-slate-900">Quick Navigation</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100">Quick Navigation</h3>
           </div>
           <div className="card-body">
             <div className="grid grid-cols-2 gap-3">
@@ -326,7 +326,7 @@ const AdminDashboard = () => {
                   <div className={`p-2 rounded-lg ${item.color} mb-2`}>
                     <item.icon className="w-5 h-5" />
                   </div>
-                  <p className="text-sm font-medium text-slate-900 group-hover:text-primary-600">{item.name}</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-primary-600">{item.name}</p>
                 </Link>
               ))}
             </div>
@@ -337,7 +337,7 @@ const AdminDashboard = () => {
       {/* Recent Activity */}
       <div className="card">
         <div className="card-header flex items-center justify-between">
-          <h3 className="font-semibold text-slate-900">System Health</h3>
+          <h3 className="font-semibold text-slate-900 dark:text-slate-100">System Health</h3>
         </div>
         <div className="card-body">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

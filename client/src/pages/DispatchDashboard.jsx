@@ -147,8 +147,8 @@ const DispatchDashboard = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Dispatch Dashboard</h1>
-          <p className="text-slate-500 mt-1">Manage and track relief transfers</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Dispatch Dashboard</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">Manage and track relief transfers</p>
         </div>
         <div className="flex gap-2">
           <Link to="/dispatcher/transfers/new" className="btn-primary">
@@ -169,8 +169,8 @@ const DispatchDashboard = () => {
             <div className="card-body">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-sm text-slate-500">{stat.title}</p>
-                  <p className="text-3xl font-bold text-slate-900 mt-1">{stat.value}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{stat.title}</p>
+                  <p className="text-3xl font-bold text-slate-900 dark:text-slate-100 mt-1">{stat.value}</p>
                 </div>
                 <div className={`p-3 rounded-xl ${stat.color}`}>
                   <stat.icon className="w-6 h-6" />
@@ -233,13 +233,13 @@ const DispatchDashboard = () => {
           {transfersLoading ? (
             <div className="p-8 text-center">
               <Loader2 className="w-8 h-8 animate-spin text-primary-600 mx-auto mb-2" />
-              <p className="text-slate-500">Loading transfers...</p>
+              <p className="text-slate-500 dark:text-slate-400">Loading transfers...</p>
             </div>
           ) : filteredTransfers.length === 0 ? (
             <div className="p-8 text-center">
               <Truck className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-lg font-medium text-slate-900 mb-1">No transfers found</h3>
-              <p className="text-slate-500">Try adjusting your filters or create a new transfer</p>
+              <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100 mb-1">No transfers found</h3>
+              <p className="text-slate-500 dark:text-slate-400">Try adjusting your filters or create a new transfer</p>
             </div>
           ) : (
             <div className="divide-y divide-slate-200">

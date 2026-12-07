@@ -1,12 +1,13 @@
 import React from 'react';
-import { formatNumber, getCategoryColor, getCategoryIcon, getStatusColor } from '../utils/helpers';
+import { Package, Eye, Edit, Trash2 } from 'lucide-react';
+import { formatNumber, getCategoryIcon, getStatusColor } from '../utils/helpers';
 
 const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
   if (!items || items.length === 0) {
     return (
       <div className="p-8 text-center">
         <Package className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-        <p className="text-slate-500">No inventory items</p>
+        <p className="text-slate-500 dark:text-slate-400">No inventory items</p>
       </div>
     );
   }
@@ -32,7 +33,7 @@ const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
               <td>
                 <div className="flex items-center gap-2">
                   <span className="text-xl">{getCategoryIcon(item.category)}</span>
-                  <span className="font-medium text-slate-900">{item.itemName}</span>
+                  <span className="font-medium text-slate-900 dark:text-slate-100">{item.itemName}</span>
                 </div>
               </td>
               <td>
@@ -40,7 +41,7 @@ const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
                   {item.category}
                 </span>
               </td>
-              <td className="font-medium text-slate-900">{formatNumber(item.quantity)}</td>
+              <td className="font-medium text-slate-900 dark:text-slate-100">{formatNumber(item.quantity)}</td>
               <td className="text-slate-600">{item.unit}</td>
               <td className="text-slate-600">{formatNumber(item.minimumThreshold)}</td>
               <td>
@@ -58,7 +59,7 @@ const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
                   {onView && (
                     <button
                       onClick={() => onView(item)}
-                      className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                      className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                       title="View"
                     >
                       <Eye className="w-4 h-4" />
@@ -67,7 +68,7 @@ const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
                   {onEdit && (
                     <button
                       onClick={() => onEdit(item)}
-                      className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                      className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                       title="Edit"
                     >
                       <Edit className="w-4 h-4" />
@@ -76,7 +77,7 @@ const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
                   {onDelete && (
                     <button
                       onClick={() => onDelete(item.id)}
-                      className="p-2 rounded-lg text-slate-500 hover:bg-danger-50 hover:text-danger-600"
+                      className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-danger-50 hover:text-danger-600"
                       title="Delete"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -91,8 +92,5 @@ const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
     </div>
   );
 };
-
-// Need to import icons
-import { Package, Eye, Edit, Trash2 } from 'lucide-react';
 
 export default InventoryTable;

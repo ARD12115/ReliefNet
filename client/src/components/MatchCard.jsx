@@ -15,8 +15,8 @@ const MatchCard = ({ match, onViewDetails }) => {
               <Package className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="font-semibold text-slate-900">New Match Found</h4>
-              <p className="text-sm text-slate-500">
+              <h4 className="font-semibold text-slate-900 dark:text-slate-100">New Match Found</h4>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Surplus available at <span className="font-medium">{fromCamp.name}</span>
               </p>
             </div>
@@ -26,24 +26,24 @@ const MatchCard = ({ match, onViewDetails }) => {
         
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="p-3 rounded-lg bg-white">
-            <p className="text-xs text-slate-500">Available</p>
-            <p className="font-bold text-slate-900">{formatNumber(quantity)} units</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Available</p>
+            <p className="font-bold text-slate-900 dark:text-slate-100">{formatNumber(quantity)} units</p>
           </div>
           <div className="p-3 rounded-lg bg-white">
-            <p className="text-xs text-slate-500">Distance</p>
-            <p className="font-bold text-slate-900 flex items-center gap-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Distance</p>
+            <p className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5" /> {distanceKm} km
             </p>
           </div>
           <div className="p-3 rounded-lg bg-white">
-            <p className="text-xs text-slate-500">Est. Duration</p>
-            <p className="font-bold text-slate-900 flex items-center gap-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Est. Duration</p>
+            <p className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" /> {estimatedDuration} min
             </p>
           </div>
           <div className="p-3 rounded-lg bg-white">
-            <p className="text-xs text-slate-500">From Camp</p>
-            <p className="font-medium text-slate-900 truncate">{fromCamp.name}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">From Camp</p>
+            <p className="font-medium text-slate-900 dark:text-slate-100 truncate">{fromCamp.name}</p>
           </div>
         </div>
         

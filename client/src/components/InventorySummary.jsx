@@ -49,11 +49,11 @@ const InventorySummary = ({ campId }) => {
     return (
       <div className="card">
         <div className="card-header">
-          <h3 className="font-semibold text-slate-900">Inventory Summary</h3>
+          <h3 className="font-semibold text-slate-900 dark:text-slate-100">Inventory Summary</h3>
         </div>
         <div className="card-body text-center py-8">
           <Package className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">No inventory items recorded</p>
+          <p className="text-slate-500 dark:text-slate-400">No inventory items recorded</p>
           <Link to="/coordinator/inventory" className="btn-primary mt-4 inline-flex">
             Add Inventory Items
           </Link>
@@ -65,7 +65,7 @@ const InventorySummary = ({ campId }) => {
   return (
     <div className="card">
       <div className="card-header flex items-center justify-between">
-        <h3 className="font-semibold text-slate-900">Inventory by Category</h3>
+        <h3 className="font-semibold text-slate-900 dark:text-slate-100">Inventory by Category</h3>
         <Link to="/coordinator/inventory" className="text-sm text-primary-600 hover:text-primary-700 font-medium">
           View All
         </Link>
@@ -85,10 +85,10 @@ const InventorySummary = ({ campId }) => {
                 <span className="text-2xl">
                   <CategoryIcon category={cat.key} className="w-6 h-6" />
                 </span>
-                <span className="font-medium text-slate-900">{cat.label}</span>
+                <span className="font-medium text-slate-900 dark:text-slate-100">{cat.label}</span>
               </div>
-              <div className="text-2xl font-bold text-slate-900">{formatNumber(cat.totalQuantity)}</div>
-              <div className="text-sm text-slate-500">{cat.totalItems} items</div>
+              <div className="text-2xl font-bold text-slate-900 dark:text-slate-100">{formatNumber(cat.totalQuantity)}</div>
+              <div className="text-sm text-slate-500 dark:text-slate-400">{cat.totalItems} items</div>
               {(cat.lowStockCount > 0 || cat.outOfStockCount > 0) && (
                 <div className="mt-2 flex items-center gap-1 text-xs">
                   {cat.outOfStockCount > 0 && (

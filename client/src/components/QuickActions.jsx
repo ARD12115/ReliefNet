@@ -50,7 +50,7 @@ const QuickActions = ({ campId }) => {
   return (
     <div className="card">
       <div className="card-header">
-        <h3 className="font-semibold text-slate-900">Quick Actions</h3>
+        <h3 className="font-semibold text-slate-900 dark:text-slate-100">Quick Actions</h3>
       </div>
       <div className="card-body">
         <div className="grid grid-cols-2 gap-3">
@@ -68,8 +68,8 @@ const QuickActions = ({ campId }) => {
                   <span className="badge badge-danger">{action.badge}</span>
                 )}
               </div>
-              <p className="font-medium text-slate-900 group-hover:text-primary-600">{action.label}</p>
-              <p className="text-sm text-slate-500 mt-1">{action.description}</p>
+              <p className="font-medium text-slate-900 dark:text-slate-100 group-hover:text-primary-600">{action.label}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{action.description}</p>
             </Link>
           ))}
         </div>

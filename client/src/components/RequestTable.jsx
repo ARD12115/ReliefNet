@@ -1,12 +1,12 @@
 import React from 'react';
-import { formatDateTime, getUrgencyColor, getStatusColor, getCategoryIcon } from '../utils/helpers';
+import { formatDateTime, getUrgencyColor, getStatusColor, getCategoryIcon, formatNumber, getCategoryColor } from '../utils/helpers';
 
 const RequestTable = ({ requests, onView, onEdit, onCancel }) => {
   if (!requests || requests.length === 0) {
     return (
       <div className="p-8 text-center">
         <FileText className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-        <p className="text-slate-500">No requests found</p>
+        <p className="text-slate-500 dark:text-slate-400">No requests found</p>
       </div>
     );
   }
@@ -33,7 +33,7 @@ const RequestTable = ({ requests, onView, onEdit, onCancel }) => {
               <td>
                 <div className="flex items-center gap-2">
                   <span className="text-xl">{getCategoryIcon(request.category)}</span>
-                  <span className="font-medium text-slate-900">{request.itemName}</span>
+                  <span className="font-medium text-slate-900 dark:text-slate-100">{request.itemName}</span>
                 </div>
               </td>
               <td className="text-slate-600">{request.camp?.name || 'N/A'}</td>
@@ -45,7 +45,7 @@ const RequestTable = ({ requests, onView, onEdit, onCancel }) => {
                   {request.category}
                 </span>
               </td>
-              <td className="font-medium text-slate-900">{formatNumber(request.quantityNeeded)} {request.unit}</td>
+              <td className="font-medium text-slate-900 dark:text-slate-100">{formatNumber(request.quantityNeeded)} {request.unit}</td>
               <td className="text-slate-600">{formatNumber(request.quantityFulfilled)} / {formatNumber(request.quantityNeeded)}</td>
               <td>
                 <span className={`badge ${getUrgencyColor(request.urgency)}`}>
@@ -63,7 +63,7 @@ const RequestTable = ({ requests, onView, onEdit, onCancel }) => {
                   {onView && (
                     <button
                       onClick={() => onView(request)}
-                      className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                      className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                       title="View"
                     >
                       <Eye className="w-4 h-4" />
@@ -72,7 +72,7 @@ const RequestTable = ({ requests, onView, onEdit, onCancel }) => {
                   {onEdit && (
                     <button
                       onClick={() => onEdit(request)}
-                      className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                      className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                       title="Edit"
                     >
                       <Edit className="w-4 h-4" />
@@ -81,7 +81,7 @@ const RequestTable = ({ requests, onView, onEdit, onCancel }) => {
                   {onCancel && ['open', 'partial', 'matched'].includes(request.status) && (
                     <button
                       onClick={() => onCancel(request.id)}
-                      className="p-2 rounded-lg text-slate-500 hover:bg-danger-50 hover:text-danger-600"
+                      className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-danger-50 hover:text-danger-600"
                       title="Cancel"
                     >
                       <XCircle className="w-4 h-4" />
@@ -96,9 +96,5 @@ const RequestTable = ({ requests, onView, onEdit, onCancel }) => {
     </div>
   );
 };
-
-// Need to import icons and formatNumber
-import { FileText, Eye, Edit, XCircle } from 'lucide-react';
-import { formatNumber, getCategoryColor } from '../utils/helpers';
 
 export default RequestTable;

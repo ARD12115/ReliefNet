@@ -246,4 +246,112 @@ body {
       opacity: 1;
     }
   }
+
+  /* Dark mode overrides */
+  .dark {
+    --card-bg: #0f172a;
+    --card-border: #334155;
+    --input-bg: #1e293b;
+    --input-border: #475569;
+    --body-bg: #0f172a;
+    --body-text: #f8fafc;
+    --muted-text: #94a3b8;
+  }
+
+  .dark body {
+    background-color: #0f172a;
+    color: #f8fafc;
+  }
+
+  .dark ::-webkit-scrollbar-track {
+    background: #1e293b;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: #475569;
+  }
+
+  .dark .card {
+    background-color: #1e293b;
+    border-color: #334155;
+  }
+  .dark .card-header {
+    background-color: #0f172a;
+    border-color: #334155;
+  }
+  .dark .card-footer {
+    background-color: #0f172a;
+    border-color: #334155;
+  }
+  .dark .input {
+    background-color: #1e293b;
+    border-color: #475569;
+    color: #f8fafc;
+  }
+  .dark .input::placeholder {
+    color: #64748b;
+  }
+  .dark .label {
+    color: #cbd5e1;
+  }
+  .dark .table th {
+    background-color: #0f172a;
+    color: #94a3b8;
+    border-color: #334155;
+  }
+  .dark .table td {
+    border-color: #334155;
+    color: #cbd5e1;
+  }
+  .dark .table tbody tr:hover {
+    background-color: #334155;
+  }
+  .dark .sidebar-link-inactive {
+    color: #94a3b8;
+  }
+  .dark .sidebar-link-inactive:hover {
+    background-color: #334155;
+    color: #f8fafc;
+  }
+  .dark .sidebar-link-active {
+    background-color: rgba(34, 197, 94, 0.1);
+    color: #4ade80;
+  }
+  .dark .btn-outline {
+    border-color: #475569;
+    color: #cbd5e1;
+  }
+  .dark .btn-outline:hover {
+    background-color: #334155;
+  }
+  .dark .btn-ghost {
+    color: #94a3b8;
+  }
+  .dark .btn-ghost:hover {
+    background-color: #334155;
+  }
+  .dark .stat-value {
+    color: #f8fafc;
+  }
+  .dark .stat-label {
+    color: #94a3b8;
+  }
+  .dark .page-title {
+    color: #f8fafc;
+  }
+  .dark .page-subtitle {
+    color: #94a3b8;
+  }
+  .dark .breadcrumb {
+    color: #94a3b8;
+  }
+  .dark .empty-state-icon {
+    background-color: #334155;
+    color: #94a3b8;
+  }
+  .dark .empty-state-title {
+    color: #f8fafc;
+  }
+  .dark .empty-state-desc {
+    color: #94a3b8;
+  }
 }
