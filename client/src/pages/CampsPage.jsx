@@ -154,12 +154,12 @@ const CampsPage = () => {
   const handleConfirmDelete = (id) => setDeleteConfirm(id);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 px-4 sm:px-6 pt-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Camps Management</h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Manage relief camps across the network</p>
+          <h1 className="page-title">Camps Management</h1>
+          <p className="page-subtitle">Manage relief camps across the network</p>
         </div>
         <Link to="/admin/camps/new" className="btn-primary w-full sm:w-auto">
           <Plus className="w-4 h-4" /> New Camp
