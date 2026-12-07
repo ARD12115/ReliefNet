@@ -1,5 +1,4 @@
 import { DataTypes } from 'sequelize';
-import bcrypt from 'bcryptjs';
 import { sequelize } from '../config/db.js';
 
 const User = sequelize.define('User', {
@@ -7,6 +6,12 @@ const User = sequelize.define('User', {
     type: DataTypes.UUID,
     defaultValue: DataTypes.UUIDV4,
     primaryKey: true,
+  },
+  supabaseAuthId: {
+    type: DataTypes.UUID,
+    unique: true,
+    allowNull: true,
+    comment: 'Links to Supabase auth.users.id',
   },
   name: {
     type: DataTypes.STRING(100),
@@ -16,10 +21,6 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING(255),
     allowNull: false,
     unique: true,
-  },
-  password: {
-    type: DataTypes.TEXT,
-    allowNull: false,
   },
   role: {
     type: DataTypes.ENUM('coordinator', 'dispatcher', 'admin'),
@@ -38,25 +39,9 @@ const User = sequelize.define('User', {
   lastLoginAt: {
     type: DataTypes.DATE,
   },
-  refreshToken: {
-    type: DataTypes.TEXT,
-  },
   tokenVersion: {
     type: DataTypes.INTEGER,
     defaultValue: 0,
-  },
-  emailVerified: {
-    type: DataTypes.BOOLEAN,
-    defaultValue: false,
-  },
-  emailVerificationToken: {
-    type: DataTypes.TEXT,
-  },
-  resetPasswordToken: {
-    type: DataTypes.TEXT,
-  },
-  resetPasswordExpires: {
-    type: DataTypes.DATE,
   },
   deletedAt: {
     type: DataTypes.DATE,
@@ -64,10 +49,6 @@ const User = sequelize.define('User', {
 }, {
   hooks: {
     beforeSave: async (user) => {
-      if (user.changed('password')) {
-        const salt = await bcrypt.genSalt(12);
-        user.password = await bcrypt.hash(user.password, salt);
-      }
       user.updatedAt = new Date();
     },
     beforeCreate: (user) => {
@@ -78,10 +59,10 @@ const User = sequelize.define('User', {
     },
   },
   defaultScope: {
-    attributes: { exclude: ['password', 'refreshToken'] },
+    attributes: { exclude: [] },
     where: { deletedAt: null },
   },
-  indexes: [{ fields: ['email'], unique: true }, { fields: ['deletedAt'] }],
+  indexes: [{ fields: ['email'], unique: true }, { fields: ['supabaseAuthId'], unique: true }, { fields: ['deletedAt'] }],
   paranoid: false,
   timestamps: true,
   updatedAt: 'updatedAt',

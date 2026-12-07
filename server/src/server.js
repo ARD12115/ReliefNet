@@ -5,7 +5,6 @@ import http from 'http';
 import createApp from './app.js';
 import connectDB from './config/db.js';
 import { startMatchingCron } from './services/matching.service.js';
-import User from './models/User.js';
 
 const PORT = process.env.PORT || 4000;
 
@@ -15,34 +14,10 @@ const initApp = async () => {
   if (!appPromise) {
     appPromise = (async () => {
       await connectDB();
-      
-      // Seed demo users if SEED_ADMIN=true
-      if (process.env.SEED_ADMIN === 'true') {
-        const demoUsers = [
-          { name: 'Admin', email: 'admin@reliefnet.org', role: 'admin', envPass: 'ADMIN_PASSWORD', defaultPass: 'admin123' },
-          { name: 'Dispatcher', email: 'dispatcher@reliefnet.org', role: 'dispatcher', envPass: 'DISPATCHER_PASSWORD', defaultPass: 'dispatcher123' },
-          { name: 'Coordinator', email: 'coordinator@reliefnet.org', role: 'coordinator', envPass: 'COORDINATOR_PASSWORD', defaultPass: 'coordinator123' },
-        ];
-        for (const u of demoUsers) {
-          const exists = await User.findOne({ where: { role: u.role } });
-          if (!exists) {
-            await User.create({
-              name: u.name,
-              email: u.email,
-              password: process.env[u.envPass] || u.defaultPass,
-              role: u.role,
-              campId: null,
-              phone: '',
-              isActive: true,
-              emailVerified: true,
-            });
-            console.log(`${u.role} user seeded: ${u.email}`);
-          } else if (!exists.emailVerified) {
-            await exists.update({ emailVerified: true });
-            console.log(`${u.role} user email verified: ${u.email}`);
-          }
-        }
-      }
+
+      // Note: Demo users are no longer seeded with passwords.
+      // Users sign up via Supabase Auth; admins create backend profiles via
+      // POST /api/auth/users (linking supabaseAuthId after the user signs up).
       return createApp();
     })();
   }

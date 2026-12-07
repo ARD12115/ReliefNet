@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Truck, ArrowLeft, MapPin, Package, Clock, AlertTriangle } from 'lucide-react';
 import { useTransferStore } from '../store/transferStore';
@@ -26,6 +26,12 @@ const CreateTransfer = () => {
     notes: '',
   });
   const [errors, setErrors] = useState({});
+  const mounted = useRef(true);
+
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const categories = ['food', 'water', 'medicine', 'shelter', 'other', 'clothing', 'sanitation'];
   const units = ['units', 'kg', 'liters', 'boxes', 'packs', 'bottles', 'rolls', 'meters'];
@@ -59,6 +65,7 @@ const CreateTransfer = () => {
         notes: formData.notes,
       });
       toast.success('Transfer created successfully');
+      if (!mounted.current) return;
       navigate('/coordinator/transfers');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to create transfer');

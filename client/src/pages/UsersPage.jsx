@@ -539,7 +539,7 @@ const UsersPage = () => {
               {search || roleFilter || statusFilter ? 'Try adjusting your search or filter' : 'Invite your first user to get started'}
             </p>
             {!search && !roleFilter && !statusFilter && (
-              <Link to="/auth/register" className="btn-primary mt-4">
+              <Link to="/login" className="btn-primary mt-4">
                 <Plus className="w-4 h-4" /> Invite User
               </Link>
             )}

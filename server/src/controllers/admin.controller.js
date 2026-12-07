@@ -1,4 +1,3 @@
-import { randomBytes } from 'crypto';
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import User from '../models/User.js';
 import Camp from '../models/Camp.js';
@@ -7,16 +6,6 @@ import Request from '../models/Request.js';
 import Transfer from '../models/Transfer.js';
 import { catchAsync } from '../middleware/error.middleware.js';
 import { AppError } from '../middleware/error.middleware.js';
-
-const generateTempPassword = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
-  const bytes = randomBytes(16);
-  let password = '';
-  for (let i = 0; i < 16; i++) {
-    password += chars[bytes[i] % chars.length];
-  }
-  return password;
-};
 
 export const getUsers = catchAsync(async (req, res) => {
   const { page = 1, limit = 20, search, role, isActive } = req.query;
@@ -59,7 +48,6 @@ export const getUsers = catchAsync(async (req, res) => {
 export const getUser = catchAsync(async (req, res) => {
   const user = await User.findByPk(req.params.id, {
     include: [{ model: Camp, as: 'camp', attributes: ['name'] }],
-    attributes: { exclude: ['password', 'refreshToken'] },
   });
 
   if (!user) {
@@ -146,23 +134,22 @@ export const inviteUser = catchAsync(async (req, res) => {
     throw new AppError('Email already registered', 400);
   }
 
-  const tempPassword = generateTempPassword();
-
   const user = await User.create({
     name,
     email: email.toLowerCase(),
-    password: tempPassword,
     role,
     campId: campId || undefined,
     phone,
     isActive: true,
+    // supabaseAuthId is null until the invited user signs up via Supabase Auth
+    // and an admin links their account via PATCH /api/auth/users/:id
   });
 
-  // In production, send email with temp password and setup link.
-  // Never return credentials in the API response (visible in logs, proxies, browser DevTools).
+  // In production, send an email invitation with a signup link.
+  // The user signs up via Supabase Auth, then their backend profile is linked by supabaseAuthId.
   res.status(201).json({
     success: true,
-    message: 'User invited successfully. Share the temporary password via a secure out-of-band channel.',
+    message: 'User invited successfully. Ask them to sign up via Supabase Auth, then link their account.',
     data: {
       user: user.toJSON(),
     },

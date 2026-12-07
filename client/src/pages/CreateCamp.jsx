@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MapPin, User, Phone, Mail, ArrowLeft } from 'lucide-react';
 import { useCampStore } from '../store/campStore';
@@ -20,6 +20,12 @@ const CreateCamp = () => {
     contactEmail: '',
   });
   const [errors, setErrors] = useState({});
+  const mounted = useRef(true);
+
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const validateForm = () => {
     const newErrors = {};
@@ -46,6 +52,7 @@ const CreateCamp = () => {
         contactEmail: formData.contactEmail,
       });
       toast.success('Camp created successfully');
+      if (!mounted.current) return;
       navigate('/admin/camps');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to create camp');

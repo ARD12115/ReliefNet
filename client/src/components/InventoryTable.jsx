@@ -1,13 +1,18 @@
 import React from 'react';
-import { Package, Eye, Edit, Trash2 } from 'lucide-react';
+import { Plus, Package, Eye, Edit, Trash2 } from 'lucide-react';
 import { formatNumber, getCategoryIcon, getStatusColor } from '../utils/helpers';
 
-const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
+const InventoryTable = ({ items, onEdit, onDelete, onView, onAdd }) => {
   if (!items || items.length === 0) {
     return (
       <div className="p-8 text-center">
         <Package className="w-12 h-12 text-slate-300 mx-auto mb-3" />
         <p className="text-slate-500 dark:text-slate-400">No inventory items</p>
+        {onAdd && (
+          <button onClick={onAdd} className="btn-primary mt-4">
+            <Plus className="w-4 h-4 mr-1" /> Add item
+          </button>
+        )}
       </div>
     );
   }
@@ -41,9 +46,9 @@ const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
                   {item.category}
                 </span>
               </td>
-              <td className="font-medium text-slate-900 dark:text-slate-100">{formatNumber(item.quantity)}</td>
-              <td className="text-slate-600">{item.unit}</td>
-              <td className="text-slate-600">{formatNumber(item.minimumThreshold)}</td>
+              <td className="font-medium text-slate-900 dark:text-slate-100 text-right">{formatNumber(item.quantity)}</td>
+              <td className="text-slate-600 text-right">{item.unit}</td>
+              <td className="text-slate-600 text-right">{formatNumber(item.minimumThreshold)}</td>
               <td>
                 {item.quantity === 0 ? (
                   <span className="badge badge-danger">Out of Stock</span>

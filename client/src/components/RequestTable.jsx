@@ -7,6 +7,11 @@ const RequestTable = ({ requests, onView, onEdit, onCancel }) => {
       <div className="p-8 text-center">
         <FileText className="w-12 h-12 text-slate-300 mx-auto mb-3" />
         <p className="text-slate-500 dark:text-slate-400">No requests found</p>
+        {onAdd && (
+          <button onClick={onAdd} className="btn-primary mt-4">
+            <Plus className="w-4 h-4 mr-1" /> Add request
+          </button>
+        )}
       </div>
     );
   }

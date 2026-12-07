@@ -2,7 +2,7 @@ import React from 'react';
 
 const EmptyState = ({ icon: Icon, title, description, action, actionLabel }) => {
   return (
-    <div className="flex flex-col items-center justify-center p-8 text-slate-500 dark:text-slate-400">
+    <div className="flex flex-col items-start justify-center p-8 text-left text-slate-500 dark:text-slate-400">
       <div className="empty-state-icon">
         <Icon className="w-8 h-8" />
       </div>

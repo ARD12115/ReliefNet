@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { supabase } from '../services/supabase';
 import api from '../services/api';
 import React from 'react';
 
@@ -30,26 +31,41 @@ export const useAuthStore = create(
     login: async (email, password) => {
       set({ isLoading: true });
       try {
-        const response = await api.post('/auth/login', { email, password });
-        const { user, accessToken } = response.data.data;
-        get().setAuth(user, accessToken);
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) throw error;
+        const { user, session } = data;
+        if (!session?.access_token) throw new Error('No session returned');
+        await get().syncProfile(user.id, session.access_token);
         return { success: true };
       } catch (error) {
-        return { success: false, error: error.response?.data?.message || 'Login failed' };
+        return { success: false, error: error.message || 'Login failed' };
       } finally {
         set({ isLoading: false });
       }
     },
 
     register: async (userData) => {
+      const { name, email, password, role, campId, phone } = userData;
       set({ isLoading: true });
       try {
-        const response = await api.post('/auth/register', userData);
-        const { user, accessToken } = response.data.data;
-        get().setAuth(user, accessToken);
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { name, role, campId, phone },
+          },
+        });
+        if (error) throw error;
+        const { user, session } = data;
+        if (session?.access_token) {
+          await get().syncProfile(user.id, session.access_token);
+        }
         return { success: true };
       } catch (error) {
-        return { success: false, error: error.response?.data?.message || 'Registration failed' };
+        return { success: false, error: error.message || 'Registration failed' };
       } finally {
         set({ isLoading: false });
       }
@@ -57,7 +73,7 @@ export const useAuthStore = create(
 
     logout: async () => {
       try {
-        await api.post('/auth/logout');
+        await supabase.auth.signOut();
       } catch (error) {
         console.error('Logout error:', error);
       } finally {
@@ -65,12 +81,43 @@ export const useAuthStore = create(
       }
     },
 
+    /**
+     * Notify the backend of a Supabase-authenticated user so it can
+     * look up or create the backend profile (role, camp, etc.).
+     */
+    syncProfile: async (supabaseAuthId, accessToken) => {
+      try {
+        const response = await api.post(
+          '/auth/supabase-callback',
+          { supabaseAuthId },
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        const { user, accessToken: backendToken } = response.data.data;
+        get().setAuth(user, backendToken || accessToken);
+        return true;
+      } catch (error) {
+        const { data: { user: supaUser } } = await supabase.auth.getUser();
+        get().setAuth(
+          {
+            id: supaUser.id,
+            email: supaUser.email,
+            name: supaUser.user_metadata?.name || '',
+            role: supaUser.user_metadata?.role || 'coordinator',
+            campId: supaUser.user_metadata?.campId || null,
+          },
+          accessToken
+        );
+        return false;
+      }
+    },
+
     refreshToken: async () => {
       try {
-        const response = await api.post('/auth/refresh');
-        const { accessToken } = response.data.data;
-        set({ accessToken });
-        api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        const { session } = data;
+        if (!session?.access_token) return false;
+        await get().syncProfile(session.user.id, session.access_token);
         return true;
       } catch (error) {
         get().clearAuth();
@@ -104,6 +151,22 @@ export const AuthProvider = ({ children }) => {
   React.useEffect(() => {
     const { fetchMe } = useAuthStore.getState();
     fetchMe();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        if (session?.access_token) {
+          await get().syncProfile(session.user.id, session.access_token);
+        }
+      } else if (event === 'SIGNED_OUT') {
+        get().clearAuth();
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   return children;

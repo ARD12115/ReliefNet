@@ -174,7 +174,7 @@ body {
   }
 
   .page-title {
-    @apply text-xl font-bold text-ink-900 tracking-tight;
+    @apply text-xl font-bold text-ink-900 tracking-tight leading-snug;
   }
 
   .page-subtitle {
@@ -194,7 +194,7 @@ body {
   }
 
   .empty-state {
-    @apply flex flex-col items-center justify-center py-12 text-center;
+    @apply flex flex-col items-start text-left py-12;
   }
 
   .empty-state-icon {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Shield, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
@@ -10,9 +10,15 @@ const Login = () => {
   const { login, isLoading } = useAuthStore();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState({});
+    const [errors, setErrors] = useState({});
+    const mounted = useRef(true);
 
-  const from = location.state?.from?.pathname || '/';
+    React.useEffect(() => {
+      mounted.current = true;
+      return () => { mounted.current = false; };
+    }, []);
+
+    const from = location.state?.from?.pathname || '/';
 
   const validateForm = () => {
     const newErrors = {};
@@ -28,6 +34,7 @@ const Login = () => {
     if (!validateForm()) return;
 
     const result = await login(formData.email, formData.password);
+    if (!mounted.current) return;
     if (result.success) {
       toast.success('Welcome back!');
       navigate(from, { replace: true });
@@ -126,7 +133,7 @@ const Login = () => {
 
           {/* Footer */}
           <div className="card-footer justify-center text-sm text-slate-500 dark:text-slate-400">
-            <p>Demo: admin@reliefnet.org / admin123 · dispatcher@reliefnet.org / dispatcher123 · coordinator@reliefnet.org / coordinator123</p>
+            <p>Sign in with your ReliefNet account.</p>
           </div>
         </form>
 
