@@ -7,13 +7,13 @@
 - **Tailwind CSS** — styling
 - **shadcn/ui** — component library
 - **Leaflet.js** (or Google Maps JS SDK) — map visualization of camps & routes
-- **Socket.IO client** — real-time updates
+- **Supabase Realtime client** — real-time inventory/request updates
 - **Zustand / Redux Toolkit** — state management
 
 ### Backend
 - **Node.js + Express.js** — REST API server
-- **Socket.IO** — WebSocket layer for real-time inventory/request updates
-- **JWT (jsonwebtoken)** — authentication
+- **Supabase Realtime** — real-time inventory/request updates (replaces Socket.IO)
+- **JWT (jsonwebtoken)** + **Supabase Auth** — authentication (dual auth: JWT for app users, Supabase Auth for OAuth/email)
 - **bcrypt** — password hashing
 
 ### Database
