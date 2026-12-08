@@ -1,9 +1,9 @@
 import dotenv from 'dotenv';
 dotenv.config({ path: '../server/.env' });
 
-import createApp from '../server/src/app.js';
-import connectDB from '../server/src/config/db.js';
-import User from '../server/src/models/User.js';
+import createApp from './src/app.js';
+import connectDB from './src/config/db.js';
+import User from './src/models/User.js';
 
 let appPromise = null;
 

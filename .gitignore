@@ -61,3 +61,4 @@ playwright/.cache/
 .eslintcache
 .vercel
 .env*
+.neon
