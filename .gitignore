@@ -28,6 +28,7 @@ yarn-error.log*
 # IDE
 .idea/
 .vscode/
+.hermes/
 *.swp
 *.swo
 *~
@@ -42,6 +43,7 @@ docker-compose.override.yml
 # Temporary files
 *.tmp
 *.temp
+.hermes-tmp*
 
 # Map data (OSRM)
 osrm-data/
