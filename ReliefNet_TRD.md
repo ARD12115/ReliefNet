@@ -45,13 +45,13 @@
 ## 2. High-Level Architecture
 
 ```
-[React Dashboard] <--HTTP/WS--> [Express API + Socket.IO] <---> [PostgreSQL]
+[React Dashboard] <--HTTP/Supabase Realtime--> [Express API + Supabase] <---> [PostgreSQL]
                                         |
                                         |--> [Matching Engine Service]
                                         |--> [Routing Service (OSRM/Google Directions)]
 ```
 
-- Client subscribes to camp/request channels over WebSocket for live updates.
+- Client subscribes to camp/request channels over Supabase Realtime for live updates.
 - API layer handles CRUD for camps, inventory, requests.
 - Matching engine runs on new request creation (or periodic cron) to detect surplus↔shortage pairs.
 - Routing service is called per match to compute distance/ETA.
@@ -175,7 +175,7 @@ reliefnet/
 express
 pg
 sequelize
-socket.io
+@supabase/supabase-js
 jsonwebtoken
 bcryptjs
 dotenv
@@ -200,7 +200,7 @@ react-router-dom
 vite
 tailwindcss
 zustand              # or @reduxjs/toolkit + react-redux
-socket.io-client
+@supabase/supabase-js   # Supabase Auth + Realtime (replaces socket.io-client)
 axios
 leaflet
 react-leaflet
@@ -234,7 +234,7 @@ osrm-backend (Docker image, if self-hosting routing)
 
 - **Matching:** For each open `Request`, find camps with surplus of the same item (`quantity - safety_threshold > 0`), score candidates by `(urgency_weight * urgency) + (1 / distance)`, pick top match.
 - **Routing:** Call OSRM `/route/v1/driving/{lng1},{lat1};{lng2},{lat2}` → get distance/duration; fallback to Haversine distance via Turf.js if routing service is down.
-- **Real-time propagation:** On inventory/request/transfer change, emit Socket.IO event scoped to relevant camp/admin rooms so dashboards update without polling.
+- **Real-time propagation:** On inventory/request/transfer change, emit Supabase Realtime events via `postgres_changes` on the relevant tables. Frontend subscribes to these tables via Supabase client and re-fetches or updates local Zustand state on change.
 
 ---
 

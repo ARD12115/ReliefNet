@@ -147,25 +147,24 @@ docker-compose -f docker-compose.prod.yml stop backend
 ### 3. Production Nginx Config with Real Domain
 
 **What to test:**
-- CSP allows WebSocket connections to production domain
+- CSP allows connections to Supabase Realtime
 - HTTPS enforced (HSTS)
 - Security headers present
 - Static asset caching works
 - API proxy works
-- WebSocket proxy works
 
 **Production nginx.conf changes needed:**
 ```nginx
 server {
     listen 443 ssl http2;
     server_name api.reliefnet.org;
-    
+
     ssl_certificate /etc/letsencrypt/live/api.reliefnet.org/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/api.reliefnet.org/privkey.pem;
-    
-    # CSP for production - allow WSS to actual domain
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' https: data:; connect-src 'self' wss://api.reliefnet.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self';";
-    
+
+    # CSP for production - allow connections to Supabase
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' https: data:; connect-src 'self' https://*.supabase.co https://hqdiqjswknukqyghtgsa.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self';";
+
     # ... rest of config
 }
 ```
@@ -174,7 +173,6 @@ server {
 ```bash
 # Check CSP header
 curl -I https://api.reliefnet.org/
-# Should have: content-security-policy: default-src 'self' ... connect-src 'self' wss://api.reliefnet.org ...
 
 # Check HSTS
 curl -I https://api.reliefnet.org/
@@ -187,64 +185,61 @@ curl -I https://api.reliefnet.org/assets/index-*.js
 # Check API proxy
 curl -I https://api.reliefnet.org/api/health
 # Should return 200 from backend
-
-# Check WebSocket upgrade
-curl -I -N -H "Connection: Upgrade" -H "Upgrade: websocket" \
-  -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: test" \
-  https://api.reliefnet.org/socket.io/
-# Should return 101 Switching Protocols
 ```
 
 ---
 
-### 4. WebSocket Connection Through Nginx Proxy
+### 4. Supabase Realtime Connection Through Nginx Proxy
 
 **What to test:**
-- Socket.IO connection establishes through nginx
-- WebSocket frames pass through correctly
+- Supabase Realtime connection establishes through nginx
+- Realtime events propagate correctly
 - Reconnection works after network interruption
 - Multiple tabs/sessions work
 - Events emit/receive correctly
 
 **Test commands:**
 ```bash
-# Using wscat or similar
-wscat -c wss://api.reliefnet.org/socket.io/?EIO=4&transport=websocket
+# Subscribe to Supabase Realtime channel
+# Using the Supabase JS client in browser console:
+import { createClient } from '@supabase/supabase-js';
 
-# Should see:
-# Connected to wss://api.reliefnet.org/socket.io/?EIO=4&transport=websocket
-# < 0{"sid":"...","upgrades":["websocket"],"pingInterval":25000,"pingTimeout":20000}
-# < 40{"sid":"..."}
+const supabase = createClient(
+  'https://hqdiqjswknukqyghtgsa.supabase.co',
+  'your-anon-public-key'
+);
 
-# Test event emission
-> 42["joinCamp",{"campId":"..."}]
-< 42["campJoined",{"campId":"..."}]
+const channel = supabase.channel('inventory_items');
+channel
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_items' }, payload => {
+    console.log('Inventory change:', payload);
+  })
+  .subscribe();
 
-# Test reconnection
-# Kill network temporarily, verify auto-reconnect
+// Test reconnection
+// Kill network temporarily, verify auto-reconnect
 ```
 
 **Browser console test:**
 ```javascript
 // In browser devtools on production site
-const socket = io('https://api.reliefnet.org');
+const supabase = createClient(
+  'https://hqdiqjswknukqyghtgsa.supabase.co',
+  'your-anon-public-key'
+);
 
-socket.on('connect', () => {
-  console.log('Connected:', socket.id);
-  socket.emit('joinCamp', { campId: '...' });
-});
+const channel = supabase.channel('realtime-test');
 
-socket.on('campJoined', (data) => {
-  console.log('Joined camp:', data);
-});
+channel
+  .on('postgres_changes', { event: '*', schema: 'public' }, payload => {
+    console.log('Realtime event:', payload);
+  })
+  .subscribe()
+  .then((status) => {
+    console.log('Subscription status:', status); // 'SUBSCRIBED'
+  });
 
-socket.on('disconnect', (reason) => {
-  console.log('Disconnected:', reason);
-});
-
-socket.on('reconnect', (attemptNumber) => {
-  console.log('Reconnected after', attemptNumber, 'attempts');
-});
+// Verify subscription remains active after navigation/refresh
 ```
 
 ---
@@ -254,17 +249,16 @@ socket.on('reconnect', (attemptNumber) => {
 | Item | Done? | Notes |
 |------|-------|-------|
 | JWT secrets rotated for production | ☐ | `JWT_SECRET`, `JWT_REFRESH_SECRET` |
-|| `REDIS_REQUIRED=true` in production | ☐ | |
-|| `REDIS_URL` points to production Valkey cluster | ☐ | |
+| Supabase project configured | ☐ | URL, anon key, service role key |
+| `DB_SSL_REQUIRED=true` in production | ☐ | Supabase requires SSL |
 | `NODE_ENV=production` | ☐ | |
 | SSL certificates installed | ☐ | Let's Encrypt or similar |
 | Domain DNS configured | ☐ | `api.reliefnet.org` |
-| CSP updated for production domain | ☐ | `connect-src wss://api.reliefnet.org` |
-| Rate limiter `REDIS_REQUIRED=true` | ☐ | |
+| CSP updated for Supabase domain | ☐ | `connect-src https://*.supabase.co` |
 | Health checks configured in orchestrator | ☐ | Kubernetes/Docker Swarm |
 | Log aggregation configured | ☐ | ELK/Datadog/CloudWatch |
 | Monitoring alerts for rate limiter | ☐ | Redis down, rate limit exceeded |
-| Backup strategy for PostgreSQL/Redis | ☐ | |
+| Backup strategy for PostgreSQL | ☐ | Supabase managed backups |
 
 ---
 
@@ -283,8 +277,8 @@ curl https://api.reliefnet.org/api/health
 # 3. Rate limiting
 ./scripts/test-rate-limits.sh
 
-# 4. WebSocket
-./scripts/test-websocket.sh
+# 4. Supabase Realtime
+./scripts/test-realtime.sh
 
 # 4. Full integration
 ./scripts/test-full-flow.sh

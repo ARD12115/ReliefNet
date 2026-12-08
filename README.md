@@ -96,7 +96,7 @@ ReliefNet/
 │   │   ├── config/        # Database config
 │   │   ├── controllers/   # Route controllers
 │   │   ├── middleware/    # Auth, error handling
-│   │   ├── models/        # Mongoose models
+│   │   ├── models/        # Sequelize models
 │   │   ├── routes/        # API routes
 │   │   ├── services/      # Business logic
 │   │   └── utils/         # Utilities
@@ -106,7 +106,65 @@ ReliefNet/
 └── README.md
 ```
 
-## API Endpoints
+## System Architecture
+
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│                           React Frontend (Vite)                        │
+│  React 18 + Tailwind + Zustand + Supabase Realtime + Leaflet Maps      │
+└──────────────┬──────────────────────────────────────────────────────────┘
+               │ HTTP/REST + Supabase Realtime (postgres_changes)
+               ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        Express.js Backend API                           │
+│  • Auth (JWT + Supabase Auth dual auth)                                │
+│  • Camps, Inventory, Requests, Transfers CRUD                          │
+│  • Matching Engine (cron + real-time trigger)                          │
+│  • Rate Limiting, Validation, CORS                                     │
+└──────────────┬──────────────────────────────────────────────────────────┘
+               │ Sequelize ORM + SSL
+               ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                   Supabase PostgreSQL (Managed)                         │
+│  • Tables: users, camps, inventory_items, requests, transfers           │
+│  • Realtime: postgres_changes on all 4 tables                          │
+└──────────────┬──────────────────────────────────────────────────────────┘
+               │ HTTP
+               ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                     OSRM Routing Service (Docker)                       │
+│  • Driving routes with geometry (India map extract)                     │
+│  • Fallback: Haversine distance calculation                             │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Data Flow
+
+1. **Coordinator** logs in → JWT access token issued (via Supabase Auth or JWT backend)
+2. **Coordinator** creates inventory/request → REST API → Supabase PostgreSQL
+3. **Supabase Realtime** emits `postgres_changes` → frontend subscribed hooks re-render
+4. **Matching Engine** (cron every 5 min or real-time trigger) finds surplus↔shortage matches → creates transfers
+5. **Dispatcher** assigns driver → marks transfer `in_transit` → deducts source inventory
+6. **Transfer delivered** → adds destination inventory, fulfills request, emits real-time event
+7. **Admin** views all camps, inventory, requests, transfers, analytics charts
+8. **OSRM** computes driving route for each transfer pair; Haversine fallback if OSRM unavailable
+
+### Authentication Flow
+
+| Method | Used For |
+|--------|----------|
+| **Supabase Auth** | Email/password signup/login, OAuth (GitHub, Google), email confirmation |
+| **JWT Backend** | Access tokens (15 min) + refresh tokens (7 days) for API calls |
+| **Dual Auth** | Frontend signs in via Supabase, then calls `/auth/supabase-callback` to get backend JWT |
+
+### Key Design Decisions
+
+- **Supabase as single source of truth**: PostgreSQL + Auth + Realtime all in one managed service
+- **No separate Socket.IO**: Supabase Realtime replaces WebSocket server for live updates
+- **Dual auth**: JWT remains for existing users; Supabase added for OAuth providers and real-time
+- **Graceful degradation**: Haversine distance fallback when OSRM is unavailable
+- **Token versioning**: `tokenVersion` incremented on logout/password change to invalidate all sessions
+
 ## (Done in Postman)
 ### Authentication
 - `POST /api/auth/register` - Register new user
@@ -161,8 +219,8 @@ The backend writes to Supabase PostgreSQL; Supabase pushes updates to subscribed
 
 ### Client → Server
 
-All real-time updates flow through standard REST API writes. The backend no longer
-maintains WebSocket connections; Supabase Realtime handles push delivery.
+All real-time updates flow through standard REST API writes. Supabase Realtime handles
+push delivery to subscribed clients.
 
 ### Server → Client
 
