@@ -87,6 +87,9 @@ services:
     build:
       context: ./client
       dockerfile: Dockerfile
+      args:
+        VITE_SUPABASE_URL: https://hqdiqjswknukqyghtgsa.supabase.co
+        VITE_SUPABASE_ANON_KEY: sb_publishable_H3CT
     container_name: reliefnet-frontend
     ports:
       - "5173:8080"
