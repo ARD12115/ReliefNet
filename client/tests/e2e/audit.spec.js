@@ -16,7 +16,8 @@ test.describe('ReliefNet Live Visual & Functional Audit', () => {
 
     // Should land on login page
     await expect(page).toHaveURL(/.*\/login/);
-    await expect(page.locator('h1, h2, h3, [role="heading"]')).toBeVisible();
+    const headings = page.locator('h1, h2, h3, [role="heading"]');
+    await expect(headings.first()).toBeVisible();
 
     // Console should not have 401s from protected route fetching before redirect
     const auth401s = responses.filter(r => r.status === 401);
@@ -33,7 +34,7 @@ test.describe('ReliefNet Live Visual & Functional Audit', () => {
       await page.waitForTimeout(1000);
 
       // Should show some validation / error message, not crash
-      const hasError = await page.locator('[role="alert"], .text-red-*, .error, [aria-invalid="true"]').count() > 0;
+      const hasError = await page.locator('[role="alert"], [aria-invalid="true"], .text-red-500, .text-red-600, .text-red-700').count() > 0;
       console.log('[AUTH] Empty submit shows validation:', hasError);
     }
   });
@@ -111,7 +112,8 @@ test.describe('ReliefNet Live Visual & Functional Audit', () => {
     const title = await page.title();
     console.log('[SEO] Page title:', title);
 
-    const metaDesc = await page.locator('meta[name="description"]').getAttribute('content');
+    const metaDescEl = page.locator('meta[name="description"]');
+    const metaDesc = await metaDescEl.count() > 0 ? await metaDescEl.first().getAttribute('content') : null;
     console.log('[SEO] Meta description:', metaDesc || 'MISSING');
 
     const h1Count = await page.locator('h1').count();
@@ -167,7 +169,8 @@ test.describe('ReliefNet Live Visual & Functional Audit', () => {
   });
 
   test('should check CORS headers on API', async ({ page }) => {
-    const res = await page.request.options(`${API_URL}/health`, {
+    const res = await page.request.fetch(`${API_URL}/health`, {
+      method: 'OPTIONS',
       headers: { Origin: 'http://localhost:5173' }
     }).catch(() => null);
 
