@@ -14,7 +14,7 @@ A real-time relief coordination platform that matches supply surplus at one reli
 ### Backend
 - Node.js + Express.js
 - PostgreSQL + Sequelize
-- JWT authentication
+- JWT authentication + Supabase Auth (dual auth)
 - OSRM (Open Source Routing Machine) for routing
 
 ### DevOps
@@ -194,6 +194,26 @@ The matching engine runs every 5 minutes (configurable via cron) and:
 - Primary: OSRM (self-hosted via Docker)
 - Fallback: Haversine distance calculation
 - Supports: Driving routes with geometry
+
+## Development
+
+### Running Tests
+```bash
+cd server && npm test
+cd client && npm test
+```
+
+### Linting
+```bash
+cd server && npm run lint
+cd client && npm run lint
+```
+
+### Building for Production
+```bash
+cd client && npm run build
+docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+```
 
 ## License
 
