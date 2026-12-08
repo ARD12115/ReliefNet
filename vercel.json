@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "builds": [
-    { "src": "client", "use": "@vercel/static-build" },
+    { "src": "client/package.json", "use": "@vercel/static-build" },
     { "src": "api/server.js", "use": "@vercel/node" }
   ],
   "routes": [
