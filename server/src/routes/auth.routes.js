@@ -17,7 +17,7 @@ import { authRateLimiter } from '../middleware/rateLimiter.js';
 const router = Router();
 
 // Public: Supabase auth callback (frontend signs in/up via Supabase, then syncs profile here)
-router.post('/supabase-callback', authenticate, authRateLimiter, [body('supabaseAuthId').notEmpty().withMessage('Supabase auth ID required')], validate, supabaseCallback);
+router.post('/supabase-callback', authRateLimiter, [body('supabaseAuthId').notEmpty().withMessage('Supabase auth ID required')], validate, supabaseCallback);
 
 // Protected routes (authenticated users)
 router.get('/me', authenticate, getMe);

@@ -110,17 +110,20 @@ const Layout = () => {
 
           {/* Navigation */}
           <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-            {userNav.map((item) => (
-              <NavLink
-                key={item.href}
-                to={item.href}
-                className={`sidebar-link ${isActive(item.href) ? 'sidebar-link-active' : 'sidebar-link-inactive'}`}
-                onClick={() => setSidebarOpen(false)}
-              >
-                <item.icon className="w-5 h-5" />
-                {item.name}
-              </NavLink>
-            ))}
+            {userNav.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.href}
+                  to={item.href}
+                  className={`sidebar-link ${isActive(item.href) ? 'sidebar-link-active' : 'sidebar-link-inactive'}`}
+                  onClick={() => setSidebarOpen(false)}
+                >
+                  <Icon className="w-5 h-5" />
+                  {item.name}
+                </NavLink>
+              );
+            })}
           </nav>
 
           {/* User info & logout */}

@@ -31,6 +31,7 @@ export const useAuthStore = create(
     login: async (email, password) => {
       set({ isLoading: true });
       try {
+        // Try Supabase first
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -40,8 +41,19 @@ export const useAuthStore = create(
         if (!session?.access_token) throw new Error('No session returned');
         await get().syncProfile(user.id, session.access_token);
         return { success: true };
-      } catch (error) {
-        return { success: false, error: error.message || 'Login failed' };
+      } catch (supabaseError) {
+        // Fallback to JWT backend login
+        try {
+          const response = await api.post('/auth/login', { email, password });
+          const { data: loginData } = response;
+          if (loginData.success && loginData.data) {
+            get().setAuth(loginData.data.user, loginData.data.accessToken);
+            return { success: true };
+          }
+          throw new Error(loginData?.message || 'JWT login failed');
+        } catch (jwtError) {
+          return { success: false, error: jwtError.message || 'Login failed' };
+        }
       } finally {
         set({ isLoading: false });
       }

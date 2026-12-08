@@ -10,8 +10,8 @@ const User = sequelize.define('User', {
   supabaseAuthId: {
     type: DataTypes.UUID,
     unique: true,
-    allowNull: false,
-    comment: 'Links to Supabase auth.users.id',
+    allowNull: true,
+    comment: 'Links to Supabase auth.users.id (null for JWT-only users)',
   },
   name: {
     type: DataTypes.STRING(100),
@@ -21,6 +21,11 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING(255),
     allowNull: false,
     unique: true,
+  },
+  password: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+    comment: 'Null for Supabase-only users',
   },
   role: {
     type: DataTypes.ENUM('coordinator', 'dispatcher', 'admin'),
@@ -43,6 +48,19 @@ const User = sequelize.define('User', {
     type: DataTypes.INTEGER,
     defaultValue: 0,
   },
+  emailVerified: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+  },
+  emailVerificationToken: {
+    type: DataTypes.TEXT,
+  },
+  resetPasswordToken: {
+    type: DataTypes.TEXT,
+  },
+  resetPasswordExpires: {
+    type: DataTypes.DATE,
+  },
   deletedAt: {
     type: DataTypes.DATE,
   },
@@ -59,7 +77,7 @@ const User = sequelize.define('User', {
     },
   },
   defaultScope: {
-    attributes: { exclude: [] },
+    attributes: { exclude: ['password', 'refreshToken'] },
     where: { deletedAt: null },
   },
   indexes: [{ fields: ['email'], unique: true }, { fields: ['supabaseAuthId'], unique: true }, { fields: ['deletedAt'] }],

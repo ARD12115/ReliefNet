@@ -9,7 +9,7 @@ process.env.NODE_ENV = process.env.NODE_ENV || 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-key-for-testing-only';
 process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'test-refresh-secret-key-for-testing-only';
 if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = 'postgresql://postgres:***@localhost:5432/reliefnet_test';
+  process.env.DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/reliefnet_test';
 }
 process.env.OSRM_URL = process.env.OSRM_URL || 'http://localhost:5000';
 
@@ -45,7 +45,7 @@ global.testUtils = {
     category: 'food',
     itemName: 'Rice bags',
     quantity: 100,
-    unit: 'bags',
+    unit: 'packs',
     minimumThreshold: 20,
     ...overrides
   }),
@@ -56,7 +56,7 @@ global.testUtils = {
     category: 'food',
     itemName: 'Rice bags',
     quantityNeeded: 50,
-    unit: 'bags',
+    unit: 'packs',
     urgency: 'high',
     status: 'open',
     requestedBy: '507f1f77bcf86cd799439011',
@@ -71,7 +71,7 @@ global.testUtils = {
     itemName: 'Rice bags',
     category: 'food',
     quantity: 50,
-    unit: 'bags',
+    unit: 'packs',
     routeDistanceKm: 15.5,
     routeDurationMinutes: 30,
     status: 'proposed',
