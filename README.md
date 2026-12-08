@@ -195,48 +195,6 @@ The matching engine runs every 5 minutes (configurable via cron) and:
 - Fallback: Haversine distance calculation
 - Supports: Driving routes with geometry
 
-## Environment Variables
-
-See `server/.env.example` for all options:
-
-```env
-NODE_ENV=development
-PORT=4000
-CLIENT_URL=http://localhost:5173
-DATABASE_URL=postgresql://postgres:***@localhost:5432/reliefnet
-JWT_SECRET=your-secret-key
-JWT_REFRESH_SECRET=your-refresh-secret
-OSRM_URL=http://localhost:5000
-```
-
-### Client environment variables (`client/.env`)
-
-```env
-VITE_API_URL=http://localhost:4000/api
-VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
-VITE_SUPABASE_ANON_KEY=<your-anon-public-key>
-```
-
-## Development
-
-### Running Tests
-```bash
-cd server && npm test
-cd client && npm test
-```
-
-### Linting
-```bash
-cd server && npm run lint
-cd client && npm run lint
-```
-
-### Building for Production
-```bash
-cd client && npm run build
-docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-```
-
 ## License
 
 MIT
