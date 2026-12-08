@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-ReliefNet is a real-time relief coordination platform that matches supply surplus at one relief camp with unmet demand at another, and recommends optimal delivery routes to move aid efficiently during disaster response.
+ReliefNet is a near-real-time relief coordination platform that matches supply surplus at one relief camp with unmet demand at another, and recommends delivery routes to move aid efficiently during disaster response.
 
 ## 2. Problem Statement
 
@@ -69,11 +69,18 @@ System detects a camp with surplus of the same item → generates a match → co
 
 ## 8. Non-Functional Requirements
 
-- **Real-time**: updates propagate in <5 seconds
+- **Updates**: authenticated client polling targets a four-second interval; actual propagation depends on API and network latency. This is a best-effort target, not a strict under-five-second guarantee.
 - **Reliability**: system should degrade gracefully if map/routing API is unavailable (fallback to straight-line distance)
 - **Scalability**: support at least 200 concurrent camps for MVP/demo scale
 - **Usability**: mobile-responsive, works on low-end Android devices
 - **Security**: role-based access (Coordinator / Dispatcher / Admin)
+
+### Current implementation assumptions
+
+- Hosted relational data uses Neon PostgreSQL.
+- User login and API access use backend-issued JWTs with rotating HttpOnly refresh cookies. Supabase Auth is not used.
+- Dashboard refresh uses authenticated REST polling. A managed realtime transport is a future option if polling does not meet scale or latency goals.
+- Production automatic matching requires a scheduled or request-triggered execution path; the local server timer does not run in a serverless deployment.
 
 ## 9. Milestones (Suggested for a mini project timeline)
 
@@ -88,3 +95,4 @@ System detects a camp with surplus of the same item → generates a match → co
 - Which routing provider will be used (Google Maps API, OSRM self-hosted, or Leaflet + OSM)?
 - Will urgency levels be manually set or auto-derived from stock-to-population ratio?
 - Should the demo use simulated camp data or real test users?
+
