@@ -15,22 +15,42 @@ export const authenticate = async (req, res, next) => {
 
     const token = authHeader.split(' ')[1];
 
-    const decoded = jwt.verify(token, process.env.SUPABASE_JWT_SECRET, {
-      algorithms: ['HS256'],
-      audience: 'authenticated',
-    });
+    let decoded;
+    let user;
 
-    let user = await User.findOne({ where: { supabaseAuthId: decoded.sub } });
+    // Try backend JWT first (signed with JWT_SECRET, payload {userId, tokenVersion})
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+      user = await User.findByPk(decoded.userId);
+    } catch (err) {
+      // Fall through to Supabase JWT below
+    }
 
     if (!user) {
-      // Auto-create backend profile from Supabase JWT claims
-      user = await User.create({
-        supabaseAuthId: decoded.sub,
-        email: decoded.email,
-        name: decoded.user_metadata?.name || decoded.email || 'User',
-        role: decoded.user_metadata?.role || 'coordinator',
-        campId: decoded.user_metadata?.campId || null,
-        isActive: true,
+      // Try Supabase JWT (signed with SUPABASE_JWT_SECRET, payload {sub})
+      decoded = jwt.verify(token, process.env.SUPABASE_JWT_SECRET, {
+        algorithms: ['HS256'],
+        audience: 'authenticated',
+      });
+      user = await User.findOne({ where: { supabaseAuthId: decoded.sub } });
+
+      if (!user) {
+        // Auto-create backend profile from Supabase JWT claims
+        user = await User.create({
+          supabaseAuthId: decoded.sub,
+          email: decoded.email,
+          name: decoded.user_metadata?.name || decoded.email || 'User',
+          role: decoded.user_metadata?.role || 'coordinator',
+          campId: decoded.user_metadata?.campId || null,
+          isActive: true,
+        });
+      }
+    }
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'User not found.',
       });
     }
 

@@ -43,7 +43,7 @@ export const initializeRateLimiters = async () => {
     const { RedisStore } = await import('rate-limit-redis');
     const { createClient } = await import('redis');
     const client = createClient({ url: process.env.REDIS_URL || 'redis://localhost:6379' });
-    client.on('error', () => {});
+    client.on('error', (err) => console.warn('Rate limiter Redis error:', err.message));
     await Promise.race([client.connect(), new Promise((_, rej) => setTimeout(() => rej(new Error('redis timeout')), 2000))]);
     redisStore = new RedisStore({ sendCommand: (...args) => client.sendCommand(args), prefix: 'rl:' });
   } catch (err) {

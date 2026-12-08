@@ -7,6 +7,7 @@ process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'test-refresh
 process.env.OSRM_URL = process.env.OSRM_URL || 'http://localhost:5000';
 process.env.REDIS_REQUIRED = 'false';
 
+import bcrypt from 'bcryptjs';
 import request from 'supertest';
 
 // Use dynamic import to ensure env vars are set before module loading
@@ -89,14 +90,13 @@ describe('Auth API', () => {
   });
 
   it('should allow admin to list dispatchers', async () => {
-    await request(app)
-      .post('/api/auth/register')
-      .send({
-        name: 'Test Admin',
-        email: 'admin@test.org',
-        password: 'SecurePass123!',
-        role: 'admin',
-      });
+    // Create admin directly (public registration coerces non-coordinator roles to coordinator)
+    await User.create({
+      name: 'Test Admin',
+      email: 'admin@test.org',
+      password: 'SecurePass123!',
+      role: 'admin',
+    });
 
     const adminRes = await request(app)
       .post('/api/auth/login')

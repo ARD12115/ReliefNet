@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/db.js';
 
@@ -68,6 +69,9 @@ const User = sequelize.define('User', {
   hooks: {
     beforeSave: async (user) => {
       user.updatedAt = new Date();
+      if (user.changed('password') && user.password) {
+        user.password = await bcrypt.hash(user.password, 12);
+      }
     },
     beforeCreate: (user) => {
       user.updatedAt = new Date();

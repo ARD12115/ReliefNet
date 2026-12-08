@@ -114,8 +114,8 @@ export const useAuthStore = create(
             id: supaUser.id,
             email: supaUser.email,
             name: supaUser.user_metadata?.name || '',
-            role: supaUser.user_metadata?.role || 'coordinator',
-            campId: supaUser.user_metadata?.campId || null,
+            role: null,
+            campId: null,
           },
           accessToken
         );
