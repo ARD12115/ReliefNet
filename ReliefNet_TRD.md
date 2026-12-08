@@ -1,244 +1,81 @@
-# ReliefNet — Technical Requirements Document (TRD)
+# ReliefNet — Technical Requirements Document
 
-## 1. Tech Stack
+## 1. Current technology
 
-### Frontend
-- **React.js** (with Vite) — dashboard UI for coordinators/dispatchers/admin
-- **Tailwind CSS** — styling
-- **shadcn/ui** — component library
-- **Leaflet.js** (or Google Maps JS SDK) — map visualization of camps & routes
-- **Supabase Realtime client** — real-time inventory/request updates
-- **Zustand / Redux Toolkit** — state management
+### Client
 
-### Backend
-- **Node.js + Express.js** — REST API server
-- **JWT (jsonwebtoken)** — authentication (JWT for app users, refresh tokens for sessions)
-- **bcrypt** — password hashing
+- React 18 and Vite
+- Tailwind CSS and reusable React components
+- Leaflet / React-Leaflet for maps
+- Zustand for client state
+- Axios for authenticated API calls
+- Four-second API polling for dashboard refreshes
 
-### Database
-- **PostgreSQL** (with Sequelize ORM) — relational schema for camps, inventory, requests
-  - *Alternative:* PostgreSQL + PostGIS for strong geospatial querying
-- **Redis** (optional) — caching active matches, pub/sub for real-time scaling
+### API and database
 
-### Routing / Geospatial
-- **OSRM (Open Source Routing Machine)** self-hosted, or **Google Directions API**
-- **Turf.js** — geospatial calculations (distance, nearest-neighbor) if not using a full routing engine
+- Node.js and Express REST API
+- PostgreSQL on Neon, accessed with Sequelize and `pg`
+- App-owned JWT authentication (`jsonwebtoken`, HS256)
+- Access tokens expire after 15 minutes by default; refresh tokens rotate and are stored hashed in PostgreSQL
+- Refresh tokens are sent in HttpOnly cookies
+- `bcryptjs` password hashing
+- Redis/Valkey for shared rate limiting when configured, with a local fallback
 
-### Matching Engine
-- Custom Node.js service (or Python microservice using **FastAPI**) implementing:
-  - Greedy/priority-queue matching (urgency + distance weighted score)
-  - Optional: simple linear optimization via **Google OR-Tools** or **PuLP** (Python) for optimal assignment
+Supabase packages, auth callbacks, and Realtime subscriptions are not part of the current client/API flow. `neon.ts` declares Neon branch services; the current application login flow still issues its own backend JWTs and does not use Neon Managed Auth.
 
-### DevOps / Infra
-- **Docker** + docker-compose for local dev (API, DB, OSRM)
-- **GitHub Actions** — CI (lint, test)
-- **Render / Railway / AWS EC2** — deployment (demo-scale)
-- **PostgreSQL (managed)** — hosted DB (if not self-hosting)
+### Routing and matching
 
-### Testing
-- **Jest** + **Supertest** (backend API tests)
-- **React Testing Library** (frontend)
+- OSRM supplies driving routes and ETA when available.
+- The routing service falls back to Haversine distance if OSRM cannot respond.
+- A Node.js service scores surplus inventory against open requests and creates transfer recommendations.
+- In the local long-running server, matching runs at startup and every five minutes.
 
----
+## 2. Architecture
 
-## 2. High-Level Architecture
+```text
+React/Vite client
+    | REST + HttpOnly refresh cookie
+    v
+Express API (api/ on Vercel; server/ for local development)
+    | Sequelize / pg over TLS
+    v
+Neon PostgreSQL
 
-```
-[React Dashboard] <--HTTP--> [Express API + Neon (PostgreSQL via Sequelize)] <---> [PostgreSQL]
-                                        |
-                                        |--> [Matching Engine Service]
-                                        |--> [Routing Service (OSRM/Google Directions)]
+Express API ---> OSRM route service
+Client -------> authenticated REST polling every 4 seconds
 ```
 
-- Client subscribes to camp/request channels over Supabase Realtime for live updates.
-- API layer handles CRUD for camps, inventory, requests.
-- Matching engine runs on new request creation (or periodic cron) to detect surplus↔shortage pairs.
-- Routing service is called per match to compute distance/ETA.
+The API enforces role-based access for coordinators, dispatchers, and admins. The client stores the short-lived access token in memory and restores a session after reload by calling the refresh endpoint with the HttpOnly cookie.
 
----
+`api/src/` and `server/src/` currently contain parallel backend trees. Changes to API behavior and data models must be applied to both until one is made the sole source of truth.
 
-## 3. Suggested File Structure
+## 3. Data model summary
 
-```
-reliefnet/
-├── client/                        # React frontend
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── CampCard.jsx
-│   │   │   ├── InventoryForm.jsx
-│   │   │   ├── RequestForm.jsx
-│   │   │   ├── DispatchTable.jsx
-│   │   │   └── MapView.jsx
-│   │   ├── pages/
-│   │   │   ├── Login.jsx
-│   │   │   ├── CoordinatorDashboard.jsx
-│   │   │   ├── DispatchDashboard.jsx
-│   │   │   └── AdminOverview.jsx
-│   │   ├── store/                 # Zustand/Redux slices
-│   │   ├── services/               # API + socket client wrappers
-│   │   │   ├── api.js
-│   │   │   └── socket.js
-│   │   ├── hooks/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── package.json
-│   └── vite.config.js
-│
-├── server/                        # Node/Express backend
-│   ├── src/
-│   │   ├── config/
-│   │   │   └── db.js
-│   │   ├── models/
-│   │   │   ├── Camp.js
-│   │   │   ├── InventoryItem.js
-│   │   │   ├── Request.js
-│   │   │   ├── Transfer.js
-│   │   │   └── User.js
-│   │   ├── routes/
-│   │   │   ├── auth.routes.js
-│   │   │   ├── camp.routes.js
-│   │   │   ├── inventory.routes.js
-│   │   │   ├── request.routes.js
-│   │   │   └── transfer.routes.js
-│   │   ├── controllers/
-│   │   │   ├── auth.controller.js
-│   │   │   ├── camp.controller.js
-│   │   │   ├── inventory.controller.js
-│   │   │   ├── request.controller.js
-│   │   │   └── transfer.controller.js
-│   │   ├── services/
-│   │   │   ├── matching.service.js   # supply-demand matching logic
-│   │   │   ├── routing.service.js    # calls OSRM/Google Directions
-│   │   │   └── socket.service.js     # emits real-time events
-│   │   ├── middleware/
-│   │   │   ├── auth.middleware.js
-│   │   │   └── error.middleware.js
-│   │   ├── utils/
-│   │   ├── app.js
-│   │   └── server.js
-│   ├── tests/
-│   ├── package.json
-│   └── .env.example
-│
-├── docker-compose.yml
-├── README.md
-└── .github/workflows/ci.yml
-```
+- **User:** email, password hash, role, camp assignment, activation and verification state, token version, hashed refresh token.
+- **Camp:** name, coordinates, capacity, contact details, and status.
+- **InventoryItem:** camp, category, item, quantity, unit, minimum threshold, and update metadata.
+- **Request:** camp, item/category, amount needed, urgency, fulfillment state, and requester.
+- **Transfer:** source/destination camps, request, quantity, route/ETA, assignment, status, and timestamps.
+- **InventoryHistory / CampMembership / UserSession:** supporting audit, membership, and session records.
 
----
+## 4. Session and security requirements
 
-## 4. Core Data Models (Simplified)
+- Verify every API access token with `JWT_SECRET` and an explicit HS256 algorithm allowlist.
+- Compare the JWT `tokenVersion` claim to the current user record on every authenticated request.
+- Store only a bcrypt hash of each refresh token; rotate it after successful refresh and revoke it on logout or account security changes.
+- Keep refresh cookies `HttpOnly`, `Secure` in production, and scoped to the required API path/domain.
+- Hash passwords with bcrypt; validate inputs and restrict actions by role and camp membership.
+- Keep Neon and JWT secrets in environment settings. Do not commit credentials or `.env` files.
+- Use TLS for the Neon connection and configure CORS for the deployed client origin.
 
-**Camp**
-```
-{
-  name, location: { lat, lng }, capacity,
-  contactPerson, contactPhone, status
-}
-```
+## 5. Live update behavior
 
-**InventoryItem**
-```
-{
-  campId, category (food|water|medicine|shelter|other),
-  itemName, quantity, unit, lastUpdated
-}
-```
+The client currently polls authenticated REST list endpoints every four seconds and refreshes the relevant store when a row is inserted, updated, or removed. This is near-real-time best effort, not a guaranteed under-five-second delivery channel. Polling volume and response time should be measured at the intended scale. A managed realtime transport can replace it later without changing API authorization rules.
 
-**Request**
-```
-{
-  campId, itemCategory, itemName, quantityNeeded,
-  urgency (low|medium|high|critical), status (open|matched|fulfilled),
-  createdAt
-}
-```
+## 6. Deployment notes
 
-**Transfer**
-```
-{
-  fromCampId, toCampId, requestId, itemName, quantity,
-  routeDistanceKm, etaMinutes,
-  status (proposed|assigned|in_transit|delivered),
-  createdAt, updatedAt
-}
-```
+- Local development runs `server/`; Vercel runs `api/server.js`.
+- Root Vercel configuration builds the client and routes API requests to the serverless Express handler.
+- The server timer used for matching runs only in the long-running local/container process. Production serverless matching needs a scheduled or request-triggered execution path.
+- Database schema changes must be applied safely to existing Neon tables; `sequelize.sync()` alone does not migrate existing columns.
 
----
-
-## 5. Dependency List
-
-### Backend (`server/package.json`)
-```
-express
-pg
-sequelize
-@supabase/supabase-js
-jsonwebtoken
-bcryptjs
-dotenv
-cors
-helmet
-express-validator
-axios              # for calling routing APIs
-node-cron          # periodic matching runs (optional)
-
-# dev
-nodemon
-jest
-supertest
-eslint
-```
-
-### Frontend (`client/package.json`)
-```
-react
-react-dom
-react-router-dom
-vite
-tailwindcss
-zustand              # or @reduxjs/toolkit + react-redux
-axios
-leaflet
-react-leaflet
-@shadcn/ui (via CLI)
-lucide-react
-
-# dev
-@vitejs/plugin-react
-eslint
-prettier
-```
-
-### Optional Python Microservice (if using OR-Tools for optimal matching)
-```
-fastapi
-uvicorn
-ortools
-pydantic
-```
-
-### Infra
-```
-docker
-docker-compose
-osrm-backend (Docker image, if self-hosting routing)
-```
-
----
-
-## 6. Key Algorithms (Notes)
-
-- **Matching:** For each open `Request`, find camps with surplus of the same item (`quantity - safety_threshold > 0`), score candidates by `(urgency_weight * urgency) + (1 / distance)`, pick top match.
-- **Routing:** Call OSRM `/route/v1/driving/{lng1},{lat1};{lng2},{lat2}` → get distance/duration; fallback to Haversine distance via Turf.js if routing service is down.
-- **Real-time propagation:** Frontend re-fetches inventory/request data on page load so all camps reflect the latest stock and requests.
-
----
-
-## 7. Security Considerations
-
-- Role-based access control: `coordinator`, `dispatcher`, `admin`
-- JWT with short expiry + refresh token
-- Input validation on all POST/PUT routes (express-validator)
-- Rate limiting on auth endpoints
