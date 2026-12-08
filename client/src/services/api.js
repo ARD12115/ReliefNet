@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+let refreshPromise = null;
+
 const serverBase = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
 const api = axios.create({
@@ -26,33 +28,42 @@ api.interceptors.response.use(
     const originalRequest = error.config;
 
     // Retry once on pure network errors (no response) before giving up
-    if (!error.response && !originalRequest._networkRetry) {
+    if (!error.response && originalRequest && !originalRequest._networkRetry) {
       originalRequest._networkRetry = true;
       await new Promise((r) => setTimeout(r, 800));
       return api(originalRequest);
     }
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const isAuthEndpoint = /\/auth\/(login|register|refresh|logout)$/.test(originalRequest?.url || '');
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !originalRequest._skipAuthRefresh && !isAuthEndpoint) {
       originalRequest._retry = true;
 
       try {
-        // Refresh the access token via the backend /auth/refresh endpoint
-        const base = serverBase.replace(/\/api$/, '');
-        const refreshRes = await axios.post(`${base}/auth/refresh`, {}, { withCredentials: true });
-        if (refreshRes.data?.success && refreshRes.data?.data?.accessToken) {
-          const accessToken = refreshRes.data.data.accessToken;
-          const authData = JSON.parse(localStorage.getItem('reliefnet-auth'));
-          if (authData) {
-            authData.state.accessToken = accessToken;
-            localStorage.setItem('reliefnet-auth', JSON.stringify(authData));
-          }
-          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-          return api(originalRequest);
+        if (!refreshPromise) {
+          refreshPromise = (async () => {
+            const { data } = await api.post('/auth/refresh', {}, { _skipAuthRefresh: true });
+            const { accessToken } = data?.data || {};
+            if (!accessToken) throw new Error('Session refresh failed');
+            const meResponse = await api.get('/auth/me', {
+              headers: { Authorization: `Bearer ${accessToken}` },
+              _skipAuthRefresh: true
+            });
+            const user = meResponse.data?.data?.user;
+            if (!user) throw new Error('Unable to restore the user profile');
+            return { accessToken, user };
+          })().finally(() => { refreshPromise = null; });
         }
+        const { accessToken, user } = await refreshPromise;
+        api.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('reliefnet:auth-refreshed', { detail: { user, accessToken } }));
+        }
+        return api(originalRequest);
       } catch (refreshError) {
-        // Refresh failed, clear auth and redirect to login
-        localStorage.removeItem('reliefnet-auth');
-        window.location.href = '/login';
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('reliefnet:auth-expired'));
+        }
         return Promise.reject(refreshError);
       }
     }
@@ -62,3 +73,4 @@ api.interceptors.response.use(
 );
 
 export default api;
+
