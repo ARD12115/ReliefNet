@@ -157,11 +157,10 @@ async function seed() {
     ];
 
     for (const data of userData) {
-      const hashedPassword = await hashPassword(data.password);
       const user = await User.create({
         name: data.name,
         email: data.email,
-        password: hashedPassword,
+        password: data.password,
         role: data.role,
         campId: data.campId,
         phone: `+91-9${random(100000000, 999999999)}`,
