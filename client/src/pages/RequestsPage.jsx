@@ -14,7 +14,8 @@ import { useCampStore } from '../store/campStore';
 import { formatDateTime, formatNumber, getCategoryColor, getUrgencyColor, getStatusColor, getCategoryIcon } from '../utils/helpers';
 import RequestForm from '../components/RequestForm';
 import toast from 'react-hot-toast';
-import { subscribeToAllRequests } from '../services/supabase';
+// Supabase realtime removed — JWT-only auth, re-fetch on load
+
 
 const RequestsPage = () => {
   const {
@@ -33,18 +34,6 @@ const RequestsPage = () => {
 
   useEffect(() => {
     fetchRequests({ limit: 100 });
-    // Subscribe to realtime request changes via Supabase
-    const unsubscribe = subscribeToAllRequests((payload) => {
-      if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE' || payload.eventType === 'DELETE') {
-        fetchRequests({ limit: 100 });
-        if (payload.eventType === 'INSERT') {
-          toast.success('New request created');
-        }
-      }
-    });
-    return () => {
-      unsubscribe();
-    };
   }, [fetchRequests]);
 
   const filteredRequests = requests.filter(request => {

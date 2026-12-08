@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { supabase } from './supabase';
 
 const serverBase = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
@@ -37,23 +36,19 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        // Supabase handles refresh token rotation automatically
-        const { data: { session }, error: supabaseError } = await supabase.auth.getSession();
-        if (supabaseError || !session?.access_token) {
-          throw new Error('No valid Supabase session');
+        // Refresh the access token via the backend /auth/refresh endpoint
+        const base = serverBase.replace(/\/api$/, '');
+        const refreshRes = await axios.post(`${base}/auth/refresh`, {}, { withCredentials: true });
+        if (refreshRes.data?.success && refreshRes.data?.data?.accessToken) {
+          const accessToken = refreshRes.data.data.accessToken;
+          const authData = JSON.parse(localStorage.getItem('reliefnet-auth'));
+          if (authData) {
+            authData.state.accessToken = accessToken;
+            localStorage.setItem('reliefnet-auth', JSON.stringify(authData));
+          }
+          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+          return api(originalRequest);
         }
-
-        const accessToken = session.access_token;
-
-        // Update stored token
-        const authData = JSON.parse(localStorage.getItem('reliefnet-auth'));
-        if (authData) {
-          authData.state.accessToken = accessToken;
-          localStorage.setItem('reliefnet-auth', JSON.stringify(authData));
-        }
-
-        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-        return api(originalRequest);
       } catch (refreshError) {
         // Refresh failed, clear auth and redirect to login
         localStorage.removeItem('reliefnet-auth');
