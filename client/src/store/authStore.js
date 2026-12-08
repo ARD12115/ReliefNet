@@ -31,17 +31,29 @@ export const useAuthStore = create(
     login: async (email, password) => {
       set({ isLoading: true });
       try {
-        // Try Supabase first
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        if (error) throw error;
-        const { user, session } = data;
-        if (!session?.access_token) throw new Error('No session returned');
-        await get().syncProfile(user.id, session.access_token);
-        return { success: true };
-      } catch (supabaseError) {
+        // Try Supabase first (may be unreachable in some environments)
+        if (supabase) {
+          try {
+            const { data, error } = await supabase.auth.signInWithPassword({
+              email,
+              password,
+            });
+            if (error) throw error;
+            const { user, session } = data;
+            if (!session?.access_token) throw new Error('No session returned');
+            await get().syncProfile(user.id, session.access_token);
+            return { success: true };
+          } catch (supabaseError) {
+            // DNS/network errors mean Supabase is unreachable — fall back immediately
+            const isNetworkError =
+              supabaseError?.message?.includes('ERR_NAME_NOT_RESOLVED') ||
+              supabaseError?.message?.includes('fetch failed') ||
+              supabaseError?.message?.includes('net::') ||
+              supabaseError?.status === 0;
+            if (!isNetworkError) throw supabaseError;
+            console.warn('Supabase unreachable, falling back to JWT login');
+          }
+        }
         // Fallback to JWT backend login
         try {
           const response = await api.post('/auth/login', { email, password });
@@ -63,19 +75,34 @@ export const useAuthStore = create(
       const { name, email, password, role, campId, phone } = userData;
       set({ isLoading: true });
       try {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { name, role, campId, phone },
-          },
-        });
-        if (error) throw error;
-        const { user, session } = data;
-        if (session?.access_token) {
-          await get().syncProfile(user.id, session.access_token);
+        // Try Supabase first (may be unreachable in some environments)
+        if (supabase) {
+          try {
+            const { data, error } = await supabase.auth.signUp({
+              email,
+              password,
+              options: {
+                data: { name, role, campId, phone },
+              },
+            });
+            if (error) throw error;
+            const { user, session } = data;
+            if (session?.access_token) {
+              await get().syncProfile(user.id, session.access_token);
+            }
+            return { success: true };
+          } catch (supabaseError) {
+            const isNetworkError =
+              supabaseError?.message?.includes('ERR_NAME_NOT_RESOLVED') ||
+              supabaseError?.message?.includes('fetch failed') ||
+              supabaseError?.message?.includes('net::') ||
+              supabaseError?.status === 0;
+            if (!isNetworkError) throw supabaseError;
+            console.warn('Supabase unreachable, registration via Supabase unavailable');
+            return { success: false, error: 'Supabase unreachable. Please try again later.' };
+          }
         }
-        return { success: true };
+        return { success: false, error: 'Supabase not configured' };
       } catch (error) {
         return { success: false, error: error.message || 'Registration failed' };
       } finally {

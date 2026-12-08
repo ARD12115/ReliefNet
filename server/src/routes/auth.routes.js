@@ -2,6 +2,13 @@ import { Router } from 'express';
 import { body } from 'express-validator';
 import {
   supabaseCallback,
+  register,
+  login,
+  refresh,
+  logout,
+  forgotPassword,
+  resetPassword,
+  verifyEmail,
   getMe,
   updateProfile,
   getUsers,
@@ -18,6 +25,15 @@ const router = Router();
 
 // Public: Supabase auth callback (frontend signs in/up via Supabase, then syncs profile here)
 router.post('/supabase-callback', authenticate, authRateLimiter, [body('supabaseAuthId').notEmpty().withMessage('Supabase auth ID required')], validate, supabaseCallback);
+
+// Public: JWT auth (login, register, token management, password recovery)
+router.post('/login', authRateLimiter, [body('email').isEmail().withMessage('Valid email required'), body('password').notEmpty().withMessage('Password required')], validate, login);
+router.post('/register', authRateLimiter, [body('name').notEmpty().withMessage('Name required'), body('email').isEmail().withMessage('Valid email required'), body('password').isLength({ min: 12 }).withMessage('Password must be at least 12 characters')], validate, register);
+router.post('/refresh', authRateLimiter, refresh);
+router.post('/logout', authRateLimiter, logout);
+router.post('/forgot-password', authRateLimiter, [body('email').isEmail().withMessage('Valid email required')], validate, forgotPassword);
+router.post('/reset-password', authRateLimiter, [body('token').notEmpty().withMessage('Token required'), body('password').isLength({ min: 12 }).withMessage('Password must be at least 12 characters')], validate, resetPassword);
+router.get('/verify-email', authRateLimiter, verifyEmail);
 
 // Protected routes (authenticated users)
 router.get('/me', authenticate, getMe);
