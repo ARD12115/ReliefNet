@@ -12,8 +12,7 @@
 
 ### Backend
 - **Node.js + Express.js** — REST API server
-- **Supabase Realtime** — real-time inventory/request updates (replaces Socket.IO)
-- **JWT (jsonwebtoken)** + **Supabase Auth** — authentication (dual auth: JWT for app users, Supabase Auth for OAuth/email)
+- **JWT (jsonwebtoken)** — authentication (JWT for app users, refresh tokens for sessions)
 - **bcrypt** — password hashing
 
 ### Database
@@ -45,7 +44,7 @@
 ## 2. High-Level Architecture
 
 ```
-[React Dashboard] <--HTTP/Supabase Realtime--> [Express API + Supabase] <---> [PostgreSQL]
+[React Dashboard] <--HTTP--> [Express API + Neon (PostgreSQL via Sequelize)] <---> [PostgreSQL]
                                         |
                                         |--> [Matching Engine Service]
                                         |--> [Routing Service (OSRM/Google Directions)]
@@ -200,7 +199,6 @@ react-router-dom
 vite
 tailwindcss
 zustand              # or @reduxjs/toolkit + react-redux
-@supabase/supabase-js   # Supabase Auth + Realtime (replaces socket.io-client)
 axios
 leaflet
 react-leaflet
@@ -234,7 +232,7 @@ osrm-backend (Docker image, if self-hosting routing)
 
 - **Matching:** For each open `Request`, find camps with surplus of the same item (`quantity - safety_threshold > 0`), score candidates by `(urgency_weight * urgency) + (1 / distance)`, pick top match.
 - **Routing:** Call OSRM `/route/v1/driving/{lng1},{lat1};{lng2},{lat2}` → get distance/duration; fallback to Haversine distance via Turf.js if routing service is down.
-- **Real-time propagation:** On inventory/request/transfer change, emit Supabase Realtime events via `postgres_changes` on the relevant tables. Frontend subscribes to these tables via Supabase client and re-fetches or updates local Zustand state on change.
+- **Real-time propagation:** Frontend re-fetches inventory/request data on page load so all camps reflect the latest stock and requests.
 
 ---
 

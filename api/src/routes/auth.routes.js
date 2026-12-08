@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import {
-  supabaseCallback,
   register,
   login,
   refresh,
@@ -22,9 +21,6 @@ import { validate } from '../utils/validate.js';
 import { authRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
-
-// Public: Supabase auth callback (frontend signs in/up via Supabase, then syncs profile here)
-router.post('/supabase-callback', authenticate, authRateLimiter, [body('supabaseAuthId').notEmpty().withMessage('Supabase auth ID required')], validate, supabaseCallback);
 
 // Public: JWT auth (login, register, token management, password recovery)
 router.post('/login', authRateLimiter, [body('email').isEmail().withMessage('Valid email required'), body('password').notEmpty().withMessage('Password required')], validate, login);

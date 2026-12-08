@@ -55,13 +55,15 @@ export const register = catchAsync(async (req, res) => {
   }
 
   const allowedRoles = ['coordinator'];
-  const userRole = allowedRoles.includes(role) ? role : 'coordinator';
+  if (!allowedRoles.includes(role)) {
+    throw new AppError(`Invalid role: ${role}. Allowed: ${allowedRoles.join(', ')}`, 400);
+  }
 
   const user = await User.create({
     name,
     email: email.toLowerCase(),
     password,
-    role: userRole,
+    role: role,
     campId: campId || undefined,
     phone
   });
@@ -105,10 +107,6 @@ export const login = catchAsync(async (req, res) => {
     throw new AppError('Account is deactivated', 401);
   }
 
-  if (!user.emailVerified) {
-    throw new AppError('Email not verified. Please verify your email before logging in.', 403);
-  }
-
   const accessToken = signAccessToken(user.id, user.tokenVersion);
   const refreshToken = signRefreshToken(user.id);
 
@@ -145,6 +143,10 @@ export const refresh = catchAsync(async (req, res) => {
   const user = await User.unscoped().findByPk(decoded.userId);
   if (!user || !user.refreshToken) {
     throw new AppError('Invalid refresh token', 401);
+  }
+
+  if (!user.isActive) {
+    throw new AppError('Account is deactivated', 401);
   }
 
   const isValid = await verifyRefreshTokenHash(refreshToken, user.refreshToken);
@@ -243,6 +245,9 @@ export const changePassword = catchAsync(async (req, res) => {
 
   user.password = newPassword;
   await user.save();
+
+  // Revoke all existing tokens to force re-login after password change
+  await revokeAllUserTokens(user.id);
 
   res.json({
     success: true,
@@ -501,35 +506,4 @@ export const joinCamp = catchAsync(async (req, res) => {
   });
 });
 
-// Supabase callback: frontend signs in/up via Supabase Auth, then calls this
-// endpoint with the Supabase auth user ID. The backend looks up or creates the
-// backend profile (role, camp, etc.), issues a JWT access token, and returns it
-// so the frontend can set its local auth state.
-export const supabaseCallback = catchAsync(async (req, res) => {
-  const { supabaseAuthId } = req.body;
 
-  if (!supabaseAuthId) {
-    throw new AppError('Supabase auth ID is required', 400);
-  }
-
-  let user = await User.findOne({ where: { supabaseAuthId } });
-
-  if (!user) {
-    throw new AppError('No backend profile found for this Supabase user. Please contact an admin.', 404);
-  }
-
-  user.lastLoginAt = new Date();
-  await user.save();
-
-  // Issue a JWT access token for backend API calls
-  const accessToken = signAccessToken(user.id, user.tokenVersion);
-
-  res.json({
-    success: true,
-    message: 'Profile synced',
-    data: {
-      user: user.toJSON(),
-      accessToken,
-    }
-  });
-});

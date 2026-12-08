@@ -65,6 +65,11 @@ export const useAuthStore = create(
     },
 
     logout: async () => {
+      try {
+        await api.post('/auth/logout');
+      } catch (error) {
+        // Backend may be unreachable; still clear local state
+      }
       get().clearAuth();
     },
 

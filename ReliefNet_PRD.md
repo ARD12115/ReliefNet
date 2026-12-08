@@ -69,7 +69,7 @@ System detects a camp with surplus of the same item → generates a match → co
 
 ## 8. Non-Functional Requirements
 
-- **Real-time**: updates propagate in <5 seconds (Supabase Realtime-based)
+- **Real-time**: updates propagate in <5 seconds
 - **Reliability**: system should degrade gracefully if map/routing API is unavailable (fallback to straight-line distance)
 - **Scalability**: support at least 200 concurrent camps for MVP/demo scale
 - **Usability**: mobile-responsive, works on low-end Android devices
