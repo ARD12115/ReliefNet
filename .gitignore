@@ -48,6 +48,11 @@ docker-compose.override.yml
 # Map data (OSRM)
 osrm-data/
 
+# Playwright
+playwright-report/
+test-results/
+playwright/.cache/
+
 # Vercel
 .vercel/
 .vercelignore
