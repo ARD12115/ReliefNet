@@ -1,278 +1,59 @@
-# ReliefNet - Aid Precisely Delivered
+# ReliefNet — Aid, precisely delivered
 
-A real-time relief coordination platform that matches supply surplus at one relief camp with unmet demand at another, and recommends optimal delivery routes to move aid efficiently during disaster response.
+ReliefNet helps relief camp teams record inventory and needs, match surplus supplies to requests, and coordinate transfers.
 
-## Tech Stack
+## Current stack
 
-### Frontend
-- React 18 + Vite
-- Tailwind CSS + shadcn/ui components
-- Leaflet.js / React-Leaflet for maps
-- Zustand for state management
-- Supabase Realtime for live updates
+- React 18, Vite, Tailwind CSS, Zustand, and Leaflet
+- Node.js and Express API with Sequelize
+- Neon PostgreSQL for hosted data; local PostgreSQL is available for development
+- Backend-issued HS256 JWT access tokens and rotating, HttpOnly refresh-token cookies
+- OSRM for driving routes, with a straight-line fallback
+- Authenticated API polling every four seconds for dashboard updates
 
-### Backend
-- Node.js + Express.js
-- PostgreSQL + Sequelize
-- JWT authentication + Supabase Auth (dual auth)
-- OSRM (Open Source Routing Machine) for routing
+The frontend no longer depends on Supabase. Authentication is handled by this backend; it does not currently use Neon Managed Auth. Legacy backend compatibility code may remain. The polling interval is a best-effort update target and depends on API/network response time.
 
-### DevOps
-- Docker + docker-compose
-- PostgreSQL / Local PostgreSQL
-- GitHub Actions CI
+## Run locally
 
-## Quick Start
+Requirements: Node.js 20+, npm, and a PostgreSQL database. Use a Neon connection string or local PostgreSQL.
 
-### Prerequisites
-- Docker & Docker Compose
-- Node.js 20+ (for local development)
+1. Copy `server/.env.example` to `server/.env` and set `DATABASE_URL`, `JWT_SECRET`, and `JWT_REFRESH_SECRET`.
+2. Install both app packages:
 
-### Using Docker (Recommended)
+   ```sh
+   npm ci --prefix server
+   npm ci --prefix client
+   ```
 
-1. Clone and navigate to the project:
-```bash
-cd ReliefNet
+3. Start the API and client:
+
+   ```sh
+   npm run dev
+   ```
+
+The client runs at `http://localhost:5173`; the API runs at `http://localhost:4000/api`.
+
+## Run with Docker Compose
+
+Copy `.env.example` to `.env`, fill in the Neon URL and two JWT secrets, then run:
+
+```sh
+docker compose up --build
 ```
 
-2. Copy environment files:
-```bash
-cp server/.env.example server/.env
-```
+The client is available at `http://localhost:5173`, the API at `http://localhost:4000`, and OSRM at `http://localhost:5000`. The local PostgreSQL service is optional; point `DATABASE_URL` at it if you want to use it instead of Neon.
 
-3. Start all services:
-```bash
-docker-compose up -d
-```
+## API and session behavior
 
-4. Access the application:
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:4000
-- OSRM Routing: http://localhost:5000
+- Login/register return a short-lived access token and set an HttpOnly refresh cookie.
+- The client refreshes access tokens through `/api/auth/refresh` and restores the session from the cookie after reload.
+- Logout revokes the stored refresh token and clears the cookie.
+- Role checks are enforced by the API (`coordinator`, `dispatcher`, `admin`).
+- Realtime-style dashboard updates are currently implemented as authenticated polling, not a WebSocket service.
 
-### Local Development
+## Deployment
 
-1. Install dependencies:
-```bash
-cd server && npm install
-cd ../client && npm install
-```
+The root `vercel.json` builds `client/` and routes `/api/*` to the Express function in `api/server.js`. Set `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, and other required values in the Vercel project environment. Do not put credentials in `docker-compose.yml` or commit `.env` files.
 
-2. Start PostgreSQL and Valkey (using Docker):
-```bash
-docker-compose up -d postgres valkey osrm
-```
+See [DEPLOYMENT_VERIFICATION.md](DEPLOYMENT_VERIFICATION.md) for the deployment checklist and [ReliefNet_TRD.md](ReliefNet_TRD.md) for the technical design.
 
-3. Configure environment:
-```bash
-cp server/.env.example server/.env
-# Edit server/.env with your settings
-```
-
-4. Start development servers:
-```bash
-# Terminal 1 - Backend
-cd server && npm run dev
-
-# Terminal 2 - Frontend
-cd client && npm run dev
-```
-
-## Project Structure
-
-```
-ReliefNet/
-├── client/                 # React frontend
-│   ├── src/
-│   │   ├── components/    # Reusable UI components
-│   │   ├── pages/         # Page components
-│   │   ├── store/         # Zustand stores
-│   │   ├── services/      # API & Socket services
-│   │   └── hooks/         # Custom hooks
-│   └── package.json
-│
-├── server/                 # Node/Express backend
-│   ├── src/
-│   │   ├── config/        # Database config
-│   │   ├── controllers/   # Route controllers
-│   │   ├── middleware/    # Auth, error handling
-│   │   ├── models/        # Sequelize models
-│   │   ├── routes/        # API routes
-│   │   ├── services/      # Business logic
-│   │   └── utils/         # Utilities
-│   └── package.json
-│
-├── docker-compose.yml
-└── README.md
-```
-
-## System Architecture
-
-```text
-┌─────────────────────────────────────────────────────────────────────────┐
-│                           React Frontend (Vite)                        │
-│  React 18 + Tailwind + Zustand + Supabase Realtime + Leaflet Maps      │
-└──────────────┬──────────────────────────────────────────────────────────┘
-               │ HTTP/REST + Supabase Realtime (postgres_changes)
-               ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                        Express.js Backend API                           │
-│  • Auth (JWT + Supabase Auth dual auth)                                │
-│  • Camps, Inventory, Requests, Transfers CRUD                          │
-│  • Matching Engine (cron + real-time trigger)                          │
-│  • Rate Limiting, Validation, CORS                                     │
-└──────────────┬──────────────────────────────────────────────────────────┘
-               │ Sequelize ORM + SSL
-               ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                   Supabase PostgreSQL (Managed)                         │
-│  • Tables: users, camps, inventory_items, requests, transfers           │
-│  • Realtime: postgres_changes on all 4 tables                          │
-└──────────────┬──────────────────────────────────────────────────────────┘
-               │ HTTP
-               ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                     OSRM Routing Service (Docker)                       │
-│  • Driving routes with geometry (India map extract)                     │
-│  • Fallback: Haversine distance calculation                             │
-└─────────────────────────────────────────────────────────────────────────┘
-```
-
-### Data Flow
-
-1. **Coordinator** logs in → JWT access token issued (via Supabase Auth or JWT backend)
-2. **Coordinator** creates inventory/request → REST API → Supabase PostgreSQL
-3. **Supabase Realtime** emits `postgres_changes` → frontend subscribed hooks re-render
-4. **Matching Engine** (cron every 5 min or real-time trigger) finds surplus↔shortage matches → creates transfers
-5. **Dispatcher** assigns driver → marks transfer `in_transit` → deducts source inventory
-6. **Transfer delivered** → adds destination inventory, fulfills request, emits real-time event
-7. **Admin** views all camps, inventory, requests, transfers, analytics charts
-8. **OSRM** computes driving route for each transfer pair; Haversine fallback if OSRM unavailable
-
-### Authentication Flow
-
-| Method | Used For |
-|--------|----------|
-| **Supabase Auth** | Email/password signup/login, OAuth (GitHub, Google), email confirmation |
-| **JWT Backend** | Access tokens (15 min) + refresh tokens (7 days) for API calls |
-| **Dual Auth** | Frontend signs in via Supabase, then calls `/auth/supabase-callback` to get backend JWT |
-
-### Key Design Decisions
-
-- **Supabase as single source of truth**: PostgreSQL + Auth + Realtime all in one managed service
-- **No separate Socket.IO**: Supabase Realtime replaces WebSocket server for live updates
-- **Dual auth**: JWT remains for existing users; Supabase added for OAuth providers and real-time
-- **Graceful degradation**: Haversine distance fallback when OSRM is unavailable
-- **Token versioning**: `tokenVersion` incremented on logout/password change to invalidate all sessions
-
-## (Done in Postman)
-### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login
-- `POST /api/auth/refresh` - Refresh access token
-- `GET /api/auth/me` - Get current user
-
-### Camps
-- `GET /api/camps` - List camps
-- `POST /api/camps` - Create camp (admin)
-- `GET /api/camps/:id` - Get camp details
-- `PATCH /api/camps/:id` - Update camp
-- `DELETE /api/camps/:id` - Delete camp (admin)
-- `GET /api/camps/nearby?lat=&lng=&radius=` - Find nearby camps
-
-### Inventory
-- `GET /api/inventory` - List inventory items
-- `GET /api/inventory/camp/:campId` - Get camp inventory (grouped)
-- `POST /api/inventory` - Create inventory item
-- `POST /api/inventory/camp/:campId/bulk` - Bulk update
-- `PATCH /api/inventory/:id` - Update item
-- `DELETE /api/inventory/:id` - Delete item
-- `GET /api/inventory/summary` - Inventory summary stats
-
-### Requests
-- `GET /api/requests` - List requests
-- `POST /api/requests` - Create request
-- `GET /api/requests/:id` - Get request details
-- `PATCH /api/requests/:id` - Update request
-- `POST /api/requests/:id/cancel` - Cancel request
-- `GET /api/requests/stats` - Request statistics
-
-### Transfers
-- `GET /api/transfers` - List transfers
-- `GET /api/transfers/:id` - Get transfer details
-- `POST /api/transfers/:id/assign` - Assign driver (dispatcher)
-- `PATCH /api/transfers/:id/status` - Update status
-- `DELETE /api/transfers/:id` - Delete transfer (admin)
-- `GET /api/transfers/stats` - Transfer statistics
-
-## Real-time Events (Supabase Realtime)
-
-Frontend subscribes to PostgreSQL table changes via Supabase Realtime (`postgres_changes`).
-The backend writes to Supabase PostgreSQL; Supabase pushes updates to subscribed clients.
-
-### Subscribed tables
-
-- `inventory_items` — inventory created/updated/deleted
-- `requests` — request created/updated/cancelled
-- `transfers` — transfer created/updated/assigned/deleted
-- `camps` — camp created/updated/deleted
-
-### Client → Server
-
-All real-time updates flow through standard REST API writes. Supabase Realtime handles
-push delivery to subscribed clients.
-
-### Server → Client
-
-Supabase Realtime emits `postgres_changes` events on INSERT/UPDATE/DELETE for each
-table above. Frontend hooks (`useInventorySocket`, `useRequestSocket`,
-`useTransferSocket`, `useAdminSocket`, `useDispatcherSocket`) subscribe to the
-relevant tables and re-fetch or update local Zustand state on change.
-
-## User Roles
-
-| Role        | Permissions                                       |
-|------|----------------------------------------------------------|
-| Coordinator | Manage own camp inventory, create requests        |
-| Dispatcher  | View all transfers, assign drivers, update status |
-| Admin       | Full access, manage camps/users, system config    |
-
-## Matching Algorithm
-
-The matching engine runs every 5 minutes (configurable via cron) and:
-
-1. Finds all open/partial requests
-2. For each request, finds camps with surplus of the same item
-3. Scores matches by: `urgency_weight * quantity_factor / distance_factor`
-4. Creates transfer proposals for best matches
-5. Emits real-time events for new matches
-
-## Routing
-
-- Primary: OSRM (self-hosted via Docker)
-- Fallback: Haversine distance calculation
-- Supports: Driving routes with geometry
-
-## Development
-
-### Running Tests
-```bash
-cd server && npm test
-cd client && npm test
-```
-
-### Linting
-```bash
-cd server && npm run lint
-cd client && npm run lint
-```
-
-### Building for Production
-```bash
-cd client && npm run build
-docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-```
-
-## License
-
-MIT
