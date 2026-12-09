@@ -70,16 +70,6 @@ cd server
 npm run seed:mock
 \`\`\`
 
-**Test credentials:**
-
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | \`admin@reliefnet.org\` | \`AdminPass123!\` |
-| Coordinator | \`rajesh@reliefnet.org\` | \`CoordPass123!\` |
-| Coordinator | \`priya@reliefnet.org\` | \`CoordPass123!\` |
-| Dispatcher | \`vikram@reliefnet.org\` | \`DispatchPass123!\` |
-| Dispatcher | \`lakshmi@reliefnet.org\` | \`DispatchPass123!\` |
-
 ## Project Structure
 
 \`\`\`
