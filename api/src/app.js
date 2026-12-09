@@ -45,12 +45,7 @@ const createApp = async () => {
       }
     },
     permissionsPolicy: {
-      features: {
-        'run-ad-auction': [],
-        'join-ad-interest-group': [],
-        'private-aggregation': [],
-        'attribution-reporting': [],
-      }
+      features: {}
     },
     hsts: {
       maxAge: 31536000,

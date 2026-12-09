@@ -56,7 +56,7 @@ export const initializeRateLimiters = async () => {
     ...baseConfig,
     store,
     windowMs: WINDOW_15M,
-    max: 5,
+    max: 30,
     handler: rateLimitHandler(WINDOW_15M),
     message: { success: false, message: 'Too many authentication attempts. Please try again in 15 minutes.' },
   });
