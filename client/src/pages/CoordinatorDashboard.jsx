@@ -36,6 +36,7 @@ const CoordinatorDashboard = () => {
 
   const campId = user?.campId;
   const [selectedCampId, setSelectedCampId] = useState('');
+  const availableCamps = camps;
 
   useEffect(() => {
     if (campId) {
