@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed": "node scripts/seed-neon.js",
+    "seed:mock": "node scripts/seed-mock-data.js",
     "test": "jest --coverage",
     "test:watch": "jest --watch",
     "lint": "eslint src/"
