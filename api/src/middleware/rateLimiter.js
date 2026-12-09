@@ -56,7 +56,7 @@ export const initializeRateLimiters = async () => {
     ...baseConfig,
     store,
     windowMs: WINDOW_15M,
-    max: 30,
+    max: 60,
     handler: rateLimitHandler(WINDOW_15M),
     message: { success: false, message: 'Too many authentication attempts. Please try again in 15 minutes.' },
   });
@@ -65,7 +65,7 @@ export const initializeRateLimiters = async () => {
     ...baseConfig,
     store,
     windowMs: WINDOW_15M,
-    max: 600,
+    max: 1200,
     handler: rateLimitHandler(WINDOW_15M),
     message: { success: false, message: 'Too many API requests. Please try again in 15 minutes.' },
   });
@@ -74,7 +74,7 @@ export const initializeRateLimiters = async () => {
     ...baseConfig,
     store,
     windowMs: WINDOW_1H,
-    max: 30,
+    max: 60,
     handler: rateLimitHandler(WINDOW_1H),
     message: { success: false, message: 'Too many attempts. Please try again in an hour.' },
   });

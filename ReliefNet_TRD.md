@@ -7,17 +7,17 @@
 - **Tailwind CSS** — styling
 - **shadcn/ui** — component library
 - **Leaflet.js** (or Google Maps JS SDK) — map visualization of camps & routes
-- **Supabase Realtime client** — real-time inventory/request updates
-- **Zustand / Redux Toolkit** — state management
+- **Zustand** — state management (with manual refresh, no auto-realtime)
+- **Axios** — API client
 
 ### Backend
 - **Node.js + Express.js** — REST API server
-- **JWT (jsonwebtoken)** — authentication (JWT for app users, refresh tokens for sessions)
+- **JWT (jsonwebtoken)** — authentication (JWT access tokens + refresh tokens)
 - **bcrypt** — password hashing
 
 ### Database
-- **PostgreSQL** (with Sequelize ORM) — relational schema for camps, inventory, requests
-  - *Alternative:* PostgreSQL + PostGIS for strong geospatial querying
+- **Neon PostgreSQL** (with Sequelize ORM) — relational schema for camps, inventory, requests
+  - Pooled connection for app runtime + Direct connection for migrations/seeding
 - **Redis** (optional) — caching active matches, pub/sub for real-time scaling
 
 ### Routing / Geospatial
@@ -25,15 +25,15 @@
 - **Turf.js** — geospatial calculations (distance, nearest-neighbor) if not using a full routing engine
 
 ### Matching Engine
-- Custom Node.js service (or Python microservice using **FastAPI**) implementing:
+- Custom Node.js service implementing:
   - Greedy/priority-queue matching (urgency + distance weighted score)
   - Optional: simple linear optimization via **Google OR-Tools** or **PuLP** (Python) for optimal assignment
 
 ### DevOps / Infra
 - **Docker** + docker-compose for local dev (API, DB, OSRM)
 - **GitHub Actions** — CI (lint, test)
-- **Render / Railway / AWS EC2** — deployment (demo-scale)
-- **PostgreSQL (managed)** — hosted DB (if not self-hosting)
+- **Vercel** — deployment (frontend static build + serverless backend API)
+- **Neon PostgreSQL** — hosted DB (managed)
 
 ### Testing
 - **Jest** + **Supertest** (backend API tests)
@@ -44,13 +44,13 @@
 ## 2. High-Level Architecture
 
 ```
-[React Dashboard] <--HTTP--> [Express API + Neon (PostgreSQL via Sequelize)] <---> [PostgreSQL]
+[React Dashboard] <--HTTPS--> [Express API + Neon (PostgreSQL via Sequelize)] <---> [PostgreSQL]
                                         |
                                         |--> [Matching Engine Service]
                                         |--> [Routing Service (OSRM/Google Directions)]
 ```
 
-- Client subscribes to camp/request channels over Supabase Realtime for live updates.
+- Frontend re-fetches data via Zustand store refresh buttons (no Supabase Realtime)
 - API layer handles CRUD for camps, inventory, requests.
 - Matching engine runs on new request creation (or periodic cron) to detect surplus↔shortage pairs.
 - Routing service is called per match to compute distance/ETA.
@@ -75,16 +75,14 @@ reliefnet/
 │   │   │   ├── CoordinatorDashboard.jsx
 │   │   │   ├── DispatchDashboard.jsx
 │   │   │   └── AdminOverview.jsx
-│   │   ├── store/                 # Zustand/Redux slices
-│   │   ├── services/               # API + socket client wrappers
-│   │   │   ├── api.js
-│   │   │   └── socket.js
+│   │   ├── store/                 # Zustand slices
+│   │   ├── services/               # API client wrappers (axios)
+│   │   │   └── api.js
 │   │   ├── hooks/
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── package.json
 │   └── vite.config.js
-│
 ├── server/                        # Node/Express backend
 │   ├── src/
 │   │   ├── config/
@@ -110,17 +108,20 @@ reliefnet/
 │   │   ├── services/
 │   │   │   ├── matching.service.js   # supply-demand matching logic
 │   │   │   ├── routing.service.js    # calls OSRM/Google Directions
-│   │   │   └── socket.service.js     # emits real-time events
+│   │   │   └── socket.service.js     # emits real-time events (if needed)
 │   │   ├── middleware/
 │   │   │   ├── auth.middleware.js
 │   │   │   └── error.middleware.js
 │   │   ├── utils/
 │   │   ├── app.js
 │   │   └── server.js
+│   ├── scripts/                  # Seed scripts
+│   │   └── seed-mock-data.js
 │   ├── tests/
 │   ├── package.json
 │   └── .env.example
-│
+├── api/                          # Vercel serverless entry
+│   └── server.js
 ├── docker-compose.yml
 ├── README.md
 └── .github/workflows/ci.yml
@@ -174,7 +175,6 @@ reliefnet/
 express
 pg
 sequelize
-@supabase/supabase-js
 jsonwebtoken
 bcryptjs
 dotenv
@@ -232,7 +232,7 @@ osrm-backend (Docker image, if self-hosting routing)
 
 - **Matching:** For each open `Request`, find camps with surplus of the same item (`quantity - safety_threshold > 0`), score candidates by `(urgency_weight * urgency) + (1 / distance)`, pick top match.
 - **Routing:** Call OSRM `/route/v1/driving/{lng1},{lat1};{lng2},{lat2}` → get distance/duration; fallback to Haversine distance via Turf.js if routing service is down.
-- **Real-time propagation:** Frontend re-fetches inventory/request data on page load so all camps reflect the latest stock and requests.
+- **Real-time propagation:** Frontend re-fetches inventory/request data via Zustand store refresh buttons on page load so all camps reflect the latest stock and requests. No Supabase Realtime.
 
 ---
 
@@ -242,3 +242,4 @@ osrm-backend (Docker image, if self-hosting routing)
 - JWT with short expiry + refresh token
 - Input validation on all POST/PUT routes (express-validator)
 - Rate limiting on auth endpoints
+- `tokenVersion` counter on User model to invalidate all sessions on password change/logout

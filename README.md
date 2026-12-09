@@ -6,128 +6,133 @@ A real-time relief coordination platform that matches supply surplus at one reli
 
 ### Frontend
 - React 18 + Vite
-- Tailwind CSS + shadcn/ui components
+- Tailwind CSS
 - Leaflet.js / React-Leaflet for maps
 - Zustand for state management
-- Supabase Realtime for live updates
+- Axios for API calls
 
 ### Backend
 - Node.js + Express.js
-- PostgreSQL + Sequelize
-- JWT authentication + Supabase Auth (dual auth)
+- PostgreSQL + Sequelize (Neon managed PostgreSQL)
+- JWT authentication (access + refresh tokens)
 - OSRM (Open Source Routing Machine) for routing
 
-### DevOps
-- Docker + docker-compose
-- PostgreSQL / Local PostgreSQL
+### DevOps / Hosting
+- Vercel (frontend static build + backend serverless API)
+- Neon PostgreSQL (managed, pooled + direct connections)
 - GitHub Actions CI
 
 ## Quick Start
 
-### Prerequisites
-- Docker & Docker Compose
-- Node.js 20+ (for local development)
-
-### Using Docker (Recommended)
-
-1. Clone and navigate to the project:
-```bash
-cd ReliefNet
-```
-
-2. Copy environment files:
-```bash
-cp server/.env.example server/.env
-```
-
-3. Start all services:
-```bash
-docker-compose up -d
-```
-
-4. Access the application:
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:4000
-- OSRM Routing: http://localhost:5000
+### Hosted (Production)
+Frontend: https://reliefnet-orpin.vercel.app
+Backend API: https://reliefnet-orpin.vercel.app/api
 
 ### Local Development
 
 1. Install dependencies:
-```bash
+\`\`\`bash
 cd server && npm install
 cd ../client && npm install
-```
+\`\`\`
 
-2. Start PostgreSQL and Valkey (using Docker):
-```bash
-docker-compose up -d postgres valkey osrm
-```
-
-3. Configure environment:
-```bash
+2. Configure environment:
+\`\`\`bash
 cp server/.env.example server/.env
-# Edit server/.env with your settings
-```
+# Edit server/.env with your Neon DATABASE_URL and JWT secrets
+\`\`\`
+
+3. Start PostgreSQL and Valkey (using Docker):
+\`\`\`bash
+docker-compose up -d postgres valkey osrm
+\`\`\`
 
 4. Start development servers:
-```bash
+\`\`\`bash
 # Terminal 1 - Backend
 cd server && npm run dev
 
 # Terminal 2 - Frontend
 cd client && npm run dev
-```
+\`\`\`
+
+5. Access the application:
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:4000
+- OSRM Routing: http://localhost:5000
+
+## Seed Mock Data
+
+The repo includes a seed script that populates Neon with camps, users, inventory items, requests, and transfers spread over the last 6 months (for analytics trend charts):
+
+\`\`\`bash
+cd server
+npm run seed:mock
+\`\`\`
+
+**Test credentials:**
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | \`admin@reliefnet.org\` | \`AdminPass123!\` |
+| Coordinator | \`rajesh@reliefnet.org\` | \`CoordPass123!\` |
+| Coordinator | \`priya@reliefnet.org\` | \`CoordPass123!\` |
+| Dispatcher | \`vikram@reliefnet.org\` | \`DispatchPass123!\` |
+| Dispatcher | \`lakshmi@reliefnet.org\` | \`DispatchPass123!\` |
 
 ## Project Structure
 
-```
+\`\`\`
 ReliefNet/
-├── client/                 # React frontend
+├── client/                 # React frontend (Vite)
 │   ├── src/
 │   │   ├── components/    # Reusable UI components
 │   │   ├── pages/         # Page components
 │   │   ├── store/         # Zustand stores
-│   │   ├── services/      # API & Socket services
+│   │   ├── services/      # API service (axios)
 │   │   └── hooks/         # Custom hooks
 │   └── package.json
-│
 ├── server/                 # Node/Express backend
 │   ├── src/
-│   │   ├── config/        # Database config
+│   │   ├── config/        # Database config (Neon)
 │   │   ├── controllers/   # Route controllers
 │   │   ├── middleware/    # Auth, error handling
 │   │   ├── models/        # Sequelize models
 │   │   ├── routes/        # API routes
 │   │   ├── services/      # Business logic
 │   │   └── utils/         # Utilities
+│   ├── scripts/           # Seed scripts
+│   │   └── seed-mock-data.js
 │   └── package.json
-│
+├── api/                    # Vercel serverless entry (api/server.js)
 ├── docker-compose.yml
+├── vercel.json
 └── README.md
-```
+\`\`\`
 
 ## System Architecture
 
-```text
+\`\`\`text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                           React Frontend (Vite)                        │
-│  React 18 + Tailwind + Zustand + Supabase Realtime + Leaflet Maps      │
+│                      React Frontend (Vite + Vercel)                     │
+│  React 18 + Tailwind + Zustand + Leaflet Maps + Axios API client        │
 └──────────────┬──────────────────────────────────────────────────────────┘
-               │ HTTP/REST + Supabase Realtime (postgres_changes)
+               │ HTTPS (Vercel Edge)
                ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                        Express.js Backend API                           │
-│  • Auth (JWT + Supabase Auth dual auth)                                │
-│  • Camps, Inventory, Requests, Transfers CRUD                          │
-│  • Matching Engine (cron + real-time trigger)                          │
-│  • Rate Limiting, Validation, CORS                                     │
+│                    Express.js Backend (Vercel Serverless)               │
+│  • Auth (JWT access + refresh tokens)                                   │
+│  • Camps, Inventory, Requests, Transfers CRUD                           │
+│  • Matching Engine (cron + manual trigger)                              │
+│  • Rate Limiting, Validation, CORS                                      │
+│  • Analytics (overview, trends, distribution, performance)              │
 └──────────────┬──────────────────────────────────────────────────────────┘
-               │ Sequelize ORM + SSL
+               │ Sequelize ORM + SSL (Neon)
                ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                   Supabase PostgreSQL (Managed)                         │
+│                    Neon PostgreSQL (Managed)                            │
 │  • Tables: users, camps, inventory_items, requests, transfers           │
-│  • Realtime: postgres_changes on all 4 tables                          │
+│  • Pooled connection (app runtime) + Direct connection (migrations)     │
 └──────────────┬──────────────────────────────────────────────────────────┘
                │ HTTP
                ▼
@@ -136,16 +141,16 @@ ReliefNet/
 │  • Driving routes with geometry (India map extract)                     │
 │  • Fallback: Haversine distance calculation                             │
 └─────────────────────────────────────────────────────────────────────────┘
-```
+\`\`\`
 
 ### Data Flow
 
-1. **Coordinator** logs in → JWT access token issued (via Supabase Auth or JWT backend)
-2. **Coordinator** creates inventory/request → REST API → Supabase PostgreSQL
-3. **Supabase Realtime** emits `postgres_changes` → frontend subscribed hooks re-render
-4. **Matching Engine** (cron every 5 min or real-time trigger) finds surplus↔shortage matches → creates transfers
-5. **Dispatcher** assigns driver → marks transfer `in_transit` → deducts source inventory
-6. **Transfer delivered** → adds destination inventory, fulfills request, emits real-time event
+1. **Coordinator** logs in → JWT access token issued (via backend JWT auth)
+2. **Coordinator** creates inventory/request → REST API → Neon PostgreSQL
+3. **Frontend** re-fetches data via Zustand store refresh buttons (no auto-realtime)
+4. **Matching Engine** (cron every 5 min or manual trigger) finds surplus↔shortage matches → creates transfers
+5. **Dispatcher** assigns driver → marks transfer \`in_transit\` → deducts source inventory
+6. **Transfer delivered** → adds destination inventory, fulfills request
 7. **Admin** views all camps, inventory, requests, transfers, analytics charts
 8. **OSRM** computes driving route for each transfer pair; Haversine fallback if OSRM unavailable
 
@@ -153,23 +158,24 @@ ReliefNet/
 
 | Method | Used For |
 |--------|----------|
-| **Supabase Auth** | Email/password signup/login, OAuth (GitHub, Google), email confirmation |
-| **JWT Backend** | Access tokens (15 min) + refresh tokens (7 days) for API calls |
-| **Dual Auth** | Frontend signs in via Supabase, then calls `/auth/supabase-callback` to get backend JWT |
+| **JWT Backend** | Access tokens (15 min) + refresh tokens (7 days) for all API calls |
 
 ### Key Design Decisions
 
-- **Supabase as single source of truth**: PostgreSQL + Auth + Realtime all in one managed service
-- **No separate Socket.IO**: Supabase Realtime replaces WebSocket server for live updates
-- **Dual auth**: JWT remains for existing users; Supabase added for OAuth providers and real-time
+- **Neon PostgreSQL**: Managed PostgreSQL with pooled connection for app runtime and direct connection for migrations/seeding
+- **Vercel Serverless**: Frontend static build + backend API as `@vercel/node` serverless functions
+- **JWT-only auth**: Supabase fully removed; access + refresh tokens with \`tokenVersion\` for revocation on password change/logout
+- **Polling/refresh**: Frontend uses Zustand stores with manual refresh buttons (no Supabase Realtime)
 - **Graceful degradation**: Haversine distance fallback when OSRM is unavailable
-- **Token versioning**: `tokenVersion` incremented on logout/password change to invalidate all sessions
+- **Token versioning**: \`tokenVersion\` incremented on logout/password change to invalidate all sessions
 
-## (Done in Postman)
+## API Endpoints
+
 ### Authentication
-- `POST /api/auth/register` - Register new user
 - `POST /api/auth/login` - Login
+- `POST /api/auth/register` - Register new user
 - `POST /api/auth/refresh` - Refresh access token
+- `POST /api/auth/logout` - Logout
 - `GET /api/auth/me` - Get current user
 
 ### Camps
@@ -184,7 +190,6 @@ ReliefNet/
 - `GET /api/inventory` - List inventory items
 - `GET /api/inventory/camp/:campId` - Get camp inventory (grouped)
 - `POST /api/inventory` - Create inventory item
-- `POST /api/inventory/camp/:campId/bulk` - Bulk update
 - `PATCH /api/inventory/:id` - Update item
 - `DELETE /api/inventory/:id` - Delete item
 - `GET /api/inventory/summary` - Inventory summary stats
@@ -205,37 +210,20 @@ ReliefNet/
 - `DELETE /api/transfers/:id` - Delete transfer (admin)
 - `GET /api/transfers/stats` - Transfer statistics
 
-## Real-time Events (Supabase Realtime)
-
-Frontend subscribes to PostgreSQL table changes via Supabase Realtime (`postgres_changes`).
-The backend writes to Supabase PostgreSQL; Supabase pushes updates to subscribed clients.
-
-### Subscribed tables
-
-- `inventory_items` — inventory created/updated/deleted
-- `requests` — request created/updated/cancelled
-- `transfers` — transfer created/updated/assigned/deleted
-- `camps` — camp created/updated/deleted
-
-### Client → Server
-
-All real-time updates flow through standard REST API writes. Supabase Realtime handles
-push delivery to subscribed clients.
-
-### Server → Client
-
-Supabase Realtime emits `postgres_changes` events on INSERT/UPDATE/DELETE for each
-table above. Frontend hooks (`useInventorySocket`, `useRequestSocket`,
-`useTransferSocket`, `useAdminSocket`, `useDispatcherSocket`) subscribe to the
-relevant tables and re-fetch or update local Zustand state on change.
+### Analytics (Admin)
+- `GET /api/admin/analytics/overview` - KPIs
+- `GET /api/admin/analytics/requests-trend` - Monthly request trend
+- `GET /api/admin/analytics/inventory-distribution` - By category/camp
+- `GET /api/admin/analytics/transfer-performance` - By status/priority/routes
+- `GET /api/admin/analytics/camp-performance` - Per-camp stats
 
 ## User Roles
 
-| Role        | Permissions                                       |
-|------|----------------------------------------------------------|
-| Coordinator | Manage own camp inventory, create requests        |
-| Dispatcher  | View all transfers, assign drivers, update status |
-| Admin       | Full access, manage camps/users, system config    |
+| Role | Permissions |
+|------|-------------|
+| Coordinator | Manage own camp inventory, create requests |
+| Dispatcher | View all transfers, assign drivers, update status |
+| Admin | Full access, manage camps/users, system config, view analytics |
 
 ## Matching Algorithm
 
@@ -245,7 +233,6 @@ The matching engine runs every 5 minutes (configurable via cron) and:
 2. For each request, finds camps with surplus of the same item
 3. Scores matches by: `urgency_weight * quantity_factor / distance_factor`
 4. Creates transfer proposals for best matches
-5. Emits real-time events for new matches
 
 ## Routing
 
@@ -256,22 +243,19 @@ The matching engine runs every 5 minutes (configurable via cron) and:
 ## Development
 
 ### Running Tests
-```bash
+\`\`\`bash
 cd server && npm test
 cd client && npm test
-```
+\`\`\`
 
 ### Linting
-```bash
+\`\`\`bash
 cd server && npm run lint
 cd client && npm run lint
-```
+\`\`\`
 
-### Building for Production
-```bash
-cd client && npm run build
-docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-```
+### Building for Production (Vercel)
+The project is deployed on Vercel. Push to `main` branch triggers automatic deployment, or run `vercel --prod` manually.
 
 ## License
 
