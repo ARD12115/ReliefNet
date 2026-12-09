@@ -1,9 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "functions": {
-    "api/server.js": { "runtime": "nodejs20.x" }
-  },
+  "builds": [
+    { "src": "client/package.json", "use": "@vercel/static-build" },
+    { "src": "api/server.js", "use": "@vercel/node" }
+  ],
   "routes": [
     { "src": "/api/(.*)", "dest": "/api/server.js" },
     { "handle": "filesystem" },
