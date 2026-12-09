@@ -36,9 +36,7 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        // Refresh the access token via the backend /auth/refresh endpoint
-        const base = serverBase.replace(/\/api$/, '');
-        const refreshRes = await axios.post(`${base}/auth/refresh`, {}, { withCredentials: true });
+        const refreshRes = await axios.post(`${serverBase}/auth/refresh`, {}, { withCredentials: true });
         if (refreshRes.data?.success && refreshRes.data?.data?.accessToken) {
           const accessToken = refreshRes.data.data.accessToken;
           const authData = JSON.parse(localStorage.getItem('reliefnet-auth'));
