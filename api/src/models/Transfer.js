@@ -103,8 +103,8 @@ const Transfer = sequelize.define('Transfer', {
   },
   paranoid: false,
   timestamps: true,
-  updatedAt: 'updatedat',
-  createdAt: 'createdat',
+  updatedAt: 'updatedAt',
+  createdAt: 'createdAt',
   deletedAt: 'deletedAt',
 });
 

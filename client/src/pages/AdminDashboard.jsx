@@ -238,30 +238,54 @@ const AdminDashboard = () => {
           </div>
           <div className="card-body h-64">
             {chartsData.transfersByStatus.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={chartsData.transfersByStatus}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={100}
-                    fill="#8884d8"
-                    paddingAngle={2}
-                    dataKey="value"
-                    nameKey="name"
-                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                    labelLine={false}
-                  >
-                    {chartsData.transfersByStatus.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px' }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+              <div className="flex flex-col items-center">
+                <div className="relative flex-1 w-full flex items-center justify-center">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={chartsData.transfersByStatus}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={70}
+                        outerRadius={90}
+                        paddingAngle={4}
+                        dataKey="value"
+                        nameKey="name"
+                        labelLine={false}
+                      >
+                        {chartsData.transfersByStatus.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px' }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="absolute flex flex-col items-center justify-center text-center">
+                    <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                      {chartsData.transfersByStatus.reduce((sum, d) => sum + d.value, 0)}
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">total</span>
+                  </div>
+                </div>
+                <div className="flex gap-4 mt-3 text-xs flex-wrap justify-center">
+                  {chartsData.transfersByStatus.map((entry, index) => (
+                    <div key={index} className="flex items-center gap-1.5">
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                      />
+                      <span className="text-slate-600 dark:text-slate-400">
+                        {entry.name || entry.title}
+                      </span>
+                      <span className="text-slate-900 dark:text-slate-100 font-medium">
+                        {entry.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             ) : (
               <div className="h-full flex items-center justify-center text-slate-500 dark:text-slate-400">
                 No transfers yet
@@ -321,14 +345,18 @@ const AdminDashboard = () => {
                 { name: 'All Transfers', href: '/admin/transfers', icon: Truck, color: 'text-warning-600 bg-warning-100' },
                 { name: 'Analytics', href: '/admin/analytics', icon: BarChart3, color: 'text-purple-600 bg-purple-100' },
                 { name: 'Users', href: '/admin/users', icon: Users, color: 'text-slate-600 bg-slate-100' }
-              ].map((item, index) => (
-                <Link key={index} to={item.href} className="p-4 rounded-xl border border-slate-200 hover:border-primary-300 hover:bg-primary-50 transition-colors group">
-                  <div className={`p-2 rounded-lg ${item.color} mb-2`}>
-                    <item.icon className="w-5 h-5" />
-                  </div>
-                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-primary-600">{item.name}</p>
-                </Link>
-              ))}
+              ].map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <Link key={index} to={item.href} className="p-3 rounded-xl border border-slate-200 hover:border-primary-300 hover:bg-primary-50 hover:shadow-md transition-colors group">
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${item.color} mb-2`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-primary-600">{item.name}</p>
+                  </Link>
+                );
+              })
+            }
             </div>
           </div>
         </div>
