@@ -84,7 +84,7 @@ const createApp = async () => {
     parseOrigin(process.env.CLIENT_URL),
     originFromHost(process.env.VERCEL_URL),
     originFromHost(process.env.VERCEL_PROJECT_PRODUCTION_URL),
-    'https://reliefnet-lake.vercel.app',
+    'https://reliefnet-orpin.vercel.app',
     ...developmentOrigins,
   ].filter(Boolean));
   const isAllowedOrigin = (origin) => !origin || allowedOrigins.has(parseOrigin(origin));

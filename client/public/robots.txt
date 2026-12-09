@@ -1,4 +1,4 @@
 # ReliefNet robots.txt
 User-agent: *
 Disallow: /api/
-Sitemap: https://reliefnet-lake.vercel.app/sitemap.xml
+Sitemap: https://reliefnet-orpin.vercel.app/sitemap.xml
