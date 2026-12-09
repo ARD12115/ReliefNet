@@ -5,7 +5,7 @@
     { "src": "client/package.json", "use": "@vercel/static-build", "config": { "outputDirectory": "dist" } }
   ],
   "routes": [
-    { "src": "/(.*)", "handle": "filesystem" },
+    { "src": "/api/(.*)", "dest": "/api/server.js" },
     { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
