@@ -71,9 +71,7 @@ const createApp = async () => {
     const host = value.trim().replace(/^https?:\/\//i, '');
     return parseOrigin(`https://${host}`);
   };
-  const developmentOrigins = process.env.NODE_ENV === 'production'
-    ? []
-    : ['http://localhost:5173', 'http://localhost:3000'];
+  const developmentOrigins = ['http://localhost:5173', 'http://localhost:3000'];
   const allowedOrigins = new Set([
     ...(process.env.ALLOWED_ORIGINS || '').split(',').map(parseOrigin),
     parseOrigin(process.env.CLIENT_URL),
