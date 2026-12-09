@@ -4,17 +4,19 @@
 // Warning: sync({ force: true }) drops and recreates all tables — use on dev/demo DB only.
 
 import dotenv from 'dotenv';
-dotenv.config({ path: 'server/.env' });
+import path from 'path';
+const scriptDir = path.dirname(import.meta.url.replace('file:///', ''));
+dotenv.config({ path: path.resolve(scriptDir, '../.env') });
 
-import { sequelize } from './api/src/config/db.js';
+import { sequelize } from '../src/config/db.js';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 
-import Camp from './api/src/models/Camp.js';
-import User from './api/src/models/User.js';
-import InventoryItem from './api/src/models/InventoryItem.js';
-import Request from './api/src/models/Request.js';
-import Transfer from './api/src/models/Transfer.js';
+import Camp from '../src/models/Camp.js';
+import User from '../src/models/User.js';
+import InventoryItem from '../src/models/InventoryItem.js';
+import Request from '../src/models/Request.js';
+import Transfer from '../src/models/Transfer.js';
 
 const random = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 const randomElement = (arr) => arr[Math.floor(Math.random() * arr.length)];
